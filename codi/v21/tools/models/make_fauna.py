@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fauna de paper nova per a Perezigami (GLB a assets/glb_nous/).
 
-Blauet, conill, esquirol, llangardaix ocel·lat, eriçó fosc, gat, gos, corb i guineu,
+Blauet, cigne, colom, aneguet, conill, esquirol, llangardaix ocel·lat, eriçó fosc, gat, gos, corb i guineu,
 amb el mateix kit d'origami que els models de make_models.py (cares planes,
 color per cara, paper mat). Les parts que es mouen són nodes amb nom:
 cap, cua, ala.L/ala.R, pota.DL/DR/TL/TR, orella.L/orella.R.
@@ -107,6 +107,93 @@ def corb():
         for a in (-.5, 0, .5):
             l.hull(tube((0, -.32, .02), (math.sin(a) * .1, -.32, .02 + math.cos(a) * .1), .014, .008, 3), '#2a2a2a', None)
         l.hull(tube((0, -.32, .02), (0, -.32, -.08), .014, .008, 3), '#2a2a2a', None)
+    return m
+
+
+@model
+def cigne():
+    """Cigne mut (Cygnus olor): blanc, coll en S, bec taronja amb el tubercle negre. Nedant."""
+    m, r = Model('cigne'), R(31)
+    WH, WH2, WH3, OR, BK = '#f6f2ea', '#ece6da', '#e2dccf', '#e8862a', '#1e1c1c'
+    body = m.node('cos')
+    body.hull(ellipsoid((0, .3, -.05), (.42, .3, .7), 3, 8, r, .03), WH, r, top_light=.05)
+    body.hull([(-.3, .1, .5), (.3, .1, .5), (0, .02, .62), (-.34, .05, -.2), (.34, .05, -.2), (0, .0, -.4)], WH3, r)
+    # coll en S: tres trams de tub
+    neck = [(0, .42, .45), (0, .72, .62), (0, 1.05, .56), (0, 1.32, .46)]
+    for i, (a, b) in enumerate(zip(neck[:-1], neck[1:])):
+        body.hull(tube(a, b, .13 - i * .025, .11 - i * .025, 6, .2), [WH, WH2][i % 2], r)
+    head = m.node('cap', (0, 1.36, .48))
+    head.hull(ellipsoid((0, 0, .02), (.1, .1, .15), 2, 6, r, .02), WH, r)
+    head.hull([(-.045, .02, .12), (.045, .02, .12), (0, .07, .1), (-.04, -.05, .13), (.04, -.05, .13), (0, -.04, .42), (0, -.06, .4)], OR, r)
+    head.hull(ellipsoid((0, .05, .13), (.04, .045, .045), 1, 5), BK, None)
+    head.hull([(-.06, .0, .1), (.06, .0, .1), (0, -.06, .14), (0, .04, .16)], BK, None)
+    eyes(head, .085, .02, .07, .02, '#141414')
+    for side, sx in (('ala.L', 1), ('ala.R', -1)):
+        w = m.node(side, (sx * .3, .42, .12))
+        w.hull([(0, .12, .25), (sx * .14, -.08, .2), (sx * .16, -.06, -.5), (sx * .02, .3, -.35), (0, .22, -.68), (sx * .1, .05, -.75)], WH2, r, top_light=.1)
+        w.hull([(sx * .02, .3, -.35), (sx * .05, .38, -.1), (0, .16, .1), (sx * .1, .18, -.4)], WH, r)
+    tail = m.node('cua', (0, .4, -.72))
+    tail.hull([(-.12, .0, .05), (.12, .0, .05), (0, .06, .05), (-.08, .1, -.22), (.08, .1, -.22), (0, .16, -.26)], WH3, r)
+    return m
+
+
+@model
+def colom():
+    """Colom roquer (Columba livia): gris, coll irisat, dues barres fosques a l'ala, potes roses."""
+    m, r = Model('colom'), R(32)
+    GR, GR2, GRL, GN, PU, DK, PK = '#8f8d98', '#7d7a88', '#a8a6b0', '#5f8a6a', '#7a5a8a', '#3a3a44', '#c86a6a'
+    body = m.node('cos')
+    body.hull(ellipsoid((0, .52, -.04), (.26, .27, .44), 3, 7, r, .04), GR, r)
+    body.hull(ellipsoid((0, .5, .14), (.24, .24, .28), 2, 6, r, .03), GRL, r)
+    body.hull(ellipsoid((0, .78, .2), (.16, .14, .16), 2, 6, r, .03), PU, r)
+    for sx in (1, -1):
+        body.hull([(sx * .1, .84, .18), (sx * .17, .74, .14), (sx * .15, .7, .3), (sx * .07, .8, .3)], GN, r)
+    head = m.node('cap', (0, .9, .28))
+    head.hull(ellipsoid((0, 0, 0), (.13, .13, .15), 2, 6, r, .03), GR2, r)
+    head.hull([(-.035, -.01, .12), (.035, -.01, .12), (0, .03, .12), (0, -.04, .12), (0, -.02, .25)], '#3a3436', r)
+    head.hull([(-.03, .03, .12), (.03, .03, .12), (0, .05, .1), (0, .03, .16)], '#eeeae2', None)
+    eyes(head, .085, .03, .06, .025, '#a8401c', ring='#e8a040')
+    for side, sx in (('ala.L', 1), ('ala.R', -1)):
+        w = m.node(side, (sx * .24, .6, .06))
+        w.hull([(0, .08, .16), (sx * .06, -.08, .12), (sx * .07, -.12, -.28), (0, .02, -.52), (sx * .02, .1, -.08)], GRL, r)
+        for z in (-.08, -.2):
+            w.hull([(sx * .065, .03, z), (sx * .072, -.07, z - .02), (sx * .072, -.06, z - .07), (sx * .065, .04, z - .05), (sx * .08, -.02, z - .035)], DK, None)
+        w.hull([(sx * .04, -.02, -.34), (sx * .05, -.08, -.42), (0, .0, -.56), (sx * .02, .02, -.44)], '#4a4a54', r)
+    tail = m.node('cua', (0, .5, -.46))
+    tail.hull([(-.08, .03, 0), (.08, .03, 0), (0, .06, 0), (-.1, -.04, -.3), (.1, -.04, -.3), (0, -.02, -.32)], GR2, r)
+    tail.hull([(-.1, -.035, -.26), (.1, -.035, -.26), (-.1, -.04, -.31), (.1, -.04, -.31), (0, -.01, -.33)], DK, None)
+    for side, sx in (('pota.L', 1), ('pota.R', -1)):
+        l = m.node(side, (sx * .08, .3, .06))
+        l.hull(tube((0, .02, 0), (0, -.28, .02), .025, .018, 4), PK, None)
+        for a in (-.5, 0, .5):
+            l.hull(tube((0, -.28, .02), (math.sin(a) * .09, -.28, .02 + math.cos(a) * .09), .013, .008, 3), PK, None)
+        l.hull(tube((0, -.28, .02), (0, -.28, -.07), .013, .008, 3), PK, None)
+    return m
+
+
+@model
+def aneguet():
+    """Aneguet: bola de plomissol groc, bec pla taronja, aletes curtes i peus palmats."""
+    m, r = Model('aneguet'), R(33)
+    YE, YE2, YE3, OR = '#f2c84b', '#f6dc7a', '#e8b83a', '#e8892e'
+    body = m.node('cos')
+    body.hull(ellipsoid((0, .42, -.02), (.3, .27, .38), 3, 7, r, .05), YE, r)
+    body.hull(ellipsoid((0, .36, .08), (.26, .2, .28), 2, 6, r, .04), YE2, r)
+    head = m.node('cap', (0, .78, .22))
+    head.hull(ellipsoid((0, 0, 0), (.22, .21, .21), 2, 7, r, .04), YE, r)
+    head.hull(ellipsoid((0, .12, -.04), (.12, .1, .12), 1, 6, r, .04), YE3, r)
+    head.hull([(-.08, -.04, .15), (.08, -.04, .15), (-.07, .0, .15), (.07, .0, .15), (-.07, -.05, .34), (.07, -.05, .34), (-.06, -.02, .33), (.06, -.02, .33)], OR, r)
+    eyes(head, .13, .05, .12, .035)
+    for side, sx in (('ala.L', 1), ('ala.R', -1)):
+        w = m.node(side, (sx * .27, .5, .0))
+        w.hull([(0, .06, .1), (sx * .07, -.06, .06), (sx * .06, -.08, -.2), (0, .02, -.26), (sx * .03, .08, -.05)], YE3, r)
+    tail = m.node('cua', (0, .48, -.38))
+    tail.hull([(-.06, .0, .04), (.06, .0, .04), (0, .05, .04), (0, .1, -.1), (-.03, .03, -.08), (.03, .03, -.08)], YE3, r)
+    for side, sx in (('pota.L', 1), ('pota.R', -1)):
+        l = m.node(side, (sx * .1, .2, .04))
+        l.hull(tube((0, .04, 0), (0, -.16, .02), .03, .024, 4), OR, None)
+        l.poly([(0, -.17, -.01), (sx * .1, -.19, .14), (0, -.19, .17), (-sx * .1, -.19, .14)], OR, r)
+        l.poly([(0, -.165, -.01), (-sx * .1, -.185, .14), (0, -.185, .17), (sx * .1, -.185, .14)], OR, r)
     return m
 
 

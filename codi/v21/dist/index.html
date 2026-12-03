@@ -309,8 +309,8 @@ const EXTRA_MODELS={},_modelP={};
 /* Cada model es publica com a mòdul JS (el GLB en base64), perquè l'allotjament dels artifacts no serveix fitxers .glb. Els genera tools/build.py. */
 const b64buf=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;
 function loadModel(name){return _modelP[name]??=import('./'+MODEL_DIR+name+'.js').then(m=>new Promise((ok,ko)=>_gltf.parse(b64buf(m.default),'',ok,ko))).then(t=>EXTRA_MODELS[name]=t);}
-const CHAPTER_MODELS={1:['larva','posta'],2:['tortuga','larva'],3:['anec','blauet','larva'],4:['cargol','anec','blauet','aranya','camaleo','erico'],5:['blauet','conill','esquirol','llangardaix','erico','corb'],6:[],7:['vaca','anyell','tractor','masia','pages','pou','gos','gat','guineu','corb'],8:['anec']};
-const ALL_MODELS=['larva','posta','tortuga','anec','blauet','cargol','aranya','camaleo','conill','capgros_potes','vaca','anyell','tractor','masia','pages','pou','erico','esquirol','llangardaix','corb','gos','gat','guineu'];
+const CHAPTER_MODELS={1:['larva','posta'],2:['tortuga','larva'],3:['anec','blauet','larva'],4:['cargol','anec','blauet','aranya','camaleo','erico'],5:['blauet','conill','esquirol','llangardaix','erico','corb'],6:[],7:['vaca','anyell','tractor','masia','pages','pou','gos','gat','guineu','corb'],8:['anec','cigne','colom','aneguet']};
+const ALL_MODELS=['larva','posta','tortuga','anec','blauet','cargol','aranya','camaleo','conill','capgros_potes','vaca','anyell','tractor','masia','pages','pou','erico','esquirol','llangardaix','corb','gos','gat','guineu','cigne','colom','aneguet'];
 const ensureModels=list=>Promise.all(list.map(loadModel));
 const [FROG_TPL,TAD_TPL,FISH_TPL]=await Promise.all(['granota','capgros','peix'].map(loadModel));
 let ALL_READY=false;
@@ -923,7 +923,7 @@ erico:()=>makeImported('erico',1.5),
 esquirol:()=>makeImported('esquirol',1.6),
 pardal:()=>bird({s:.75,c:'#9a6a42',cb:'#d8ccb4',ch:'#8a8478',cheek:'#ece4d2',throat:'#3a3028',cw:'#8a5a36',wbar:'#e8dcc4',beak:'#4a3a2a',legs:'#c89a70'}),
 ocell:()=>bird({s:.75,c:'#e8b840',cb:'#f2d470',cw:'#c89a30',wtip:'#8a6a24',beak:'#d88a30',legs:'#c8905a'}),
-colom:()=>bird({s:1.05,c:'#8f8d98',ch:'#7d7a88',cb:'#a8a6b0',throat:'#7a5a8a',cw:'#9a98a4',wbar:'#3a3a44',wtip:'#4a4a54',beak:'#3a3436',legs:'#c86a6a',eyeRing:'#e8a040'}),
+colom:()=>makeImported('colom',1.3),
 corb:()=>makeImported('corb',1.5),
 oreneta:()=>bird({s:.75,c:'#2a3a6a',cb:'#f2ece0',throat:'#b8442a',cw:'#24305a',fork:true,tailL:.85,wingL:1.3,beak:'#2a2a2a',beakL:.14,legs:'#3a3030',legH:.15}),
 gaig:()=>bird({s:.95,c:'#2a7ab8',cb:'#e88a3a',ch:'#2f72a8',cheek:'#e88a3a',throat:'#f2ece0',cw:'#2a6098',wtip:'#1e4a78',beak:'#2a2a2a',beakL:.42,legs:'#c86a3a',tailL:.35}),
@@ -932,8 +932,8 @@ colibri:()=>bird({s:.45,c:'#4aa060',cb:'#e2e6c8',throat:'#c83a5a',cw:'#3a7a4a',b
 au:()=>bird({s:1.4,c:'#7a5a3a',cb:'#d8c09a',ch:'#8a6a48',cw:'#6a4a2e',wtip:'#3a2a1e',wingL:1.4,wingW:1.3,beak:'#3a3436',beakDown:.7,beakL:.2,legs:'#e0b040',tailL:.5}),
 pollastre:()=>bird({s:1,c:'#e8b850',cb:'#f2d488',cw:'#d89a3a',ct:'#c8862a',comb:'#d8302a',wattle:'#d8302a',beak:'#e0a040',beakL:.16,legs:'#e0b040',tailL:.5,tailUp:.9,legH:.45}),
 gallDindi:()=>bird({s:1.4,c:'#6a4a30',cb:'#4a3426',ch:'#9ab0c8',cn:'#9ab0c8',neck:.25,wattle:'#d0302a',cw:'#5a3e28',wbar:'#e8dcc4',fan:'#a8784a',tailL:.9,beak:'#d8b088',beakL:.14,legs:'#c89a80',legH:.55}),
-cigne:()=>bird({s:1.5,c:'#f6f2ea',cw:'#efe9de',neck:.75,beak:'#e8862a',beakL:.32,legs:'#2a2a2a',swim:true,tailL:.3,legH:-.05}),
-aneguet:()=>bird({s:.55,c:'#f2c84b',cb:'#f6dc7a',cw:'#e8b83a',beak:'#e8892e',beakFlat:true,beakL:.28,legs:'#e8892e',hs:1.3,tailL:.18,swim:true,legH:-.05}),
+cigne:()=>makeImported('cigne',2.4),
+aneguet:()=>makeImported('aneguet',.65),
 abella:()=>insect({s:.5,c:'#e8b030',ch:'#3a2a1a',ct:'#c89030',ca:'#e8b030',stripes:'#3a2a1a',wings:4,wc:'#f4f2ea',wtrans:true,ww:.9,wl:1,eye:'#2a1e14',lc:'#3a2a1a'}),
 mosca:()=>insect({s:.38,c:'#3a3a3c',eye:'#b03a2a',eyeR:.12,wings:2,wc:'#e8eef0',wtrans:true,ww:1,wl:1.1,ant:false,lc:'#2a2a2a'}),
 formiga:()=>insect({s:.32,c:'#a0502a',seg:[[.15,.13,.15,'#8a3e20'],[.1,.1,.18,'#a0502a'],[.2,.17,.26,'#7a3418']],jaws:'#5a2a14',legL:.75,lc:'#7a3418'}),
@@ -958,8 +958,6 @@ peixIntro:()=>fish({L:1.6,c:'#7d8a6a',cb:'#d8d4b8',cf:'#6a7658',stripe:'#5a6648'
 blauet:()=>makeImported('blauet',1.1)
 };
 
-const buildGuideDuckling=GUIDE_ANIMALS.aneguet;
-GUIDE_ANIMALS.aneguet=()=>{const duck=buildGuideDuckling(),legs=[];for(const sx of[-1,1]){const leg=new THREE.Group();leg.position.set(sx*.11,-.03,0);leg.add(LEG([0,0,0],[0,-.13,.02],.025,'#e8892e',4));leg.add(HX([[0,-.13,.02],[sx*.11,-.11,.16],[0,-.12,.2],[-sx*.11,-.11,.16]],'#e8892e',false));duck.add(leg);legs.push(leg);}duck.userData.legs=legs;return duck;};
 Object.assign(SECRET_MODELS,{"colom":()=>GUIDE_ANIMALS.colom(),"pollastre":()=>GUIDE_ANIMALS.pollastre(),"gat":()=>GUIDE_ANIMALS.gat(),"gos":()=>GUIDE_ANIMALS.gos(),"porc":()=>GUIDE_ANIMALS.porc(),"pardal":()=>GUIDE_ANIMALS.pardal(),"ocell":()=>GUIDE_ANIMALS.ocell(),"au":()=>GUIDE_ANIMALS.au(),"cigala":()=>GUIDE_ANIMALS.cigala(),"corb":()=>GUIDE_ANIMALS.corb(),"ratolí":()=>GUIDE_ANIMALS.ratoli(),"esquirol":()=>GUIDE_ANIMALS.esquirol(),"gall dindi":()=>GUIDE_ANIMALS.gallDindi(),"guineu":()=>GUIDE_ANIMALS.guineu(),"cigne":()=>GUIDE_ANIMALS.cigne(),"colibrí":()=>GUIDE_ANIMALS.colibri(),"lloro":()=>GUIDE_ANIMALS.lloro()});
 
 const FAUNA=[
@@ -2792,7 +2790,7 @@ function buildAlba(){
  for(let i=0;i<NQ(110);i++){const a=rand(0,6.28);if(Math.abs(Math.sin(a)-1)<.12&&Math.cos(a)>-.4&&Math.cos(a)<.4)continue;if(Math.sin(a)>.82)continue;const r=B8.r+rand(-.6,1.6),x=B8.x+Math.cos(a)*r,z=B8.z+Math.sin(a)*r,g=new THREE.Group();g.position.set(x,Math.max(0,g8(x,z))-.1,z);const H=rand(1.4,2.6);g.add(mesh(new THREE.CylinderGeometry(.03,.05,H,4),M(['#7a8f4a','#8ea056'][i%2]),0,H/2,0));if(i%4===0)g.add(mesh(new THREE.CylinderGeometry(.1,.1,.5,6),M('#7a5536'),0,H-.15,0));world.add(g);}
  for(let i=0;i<12;i++){const a=rand(0,6.28),r=rand(2,11),R=rand(.7,1.2),pd=mesh(new THREE.CylinderGeometry(R,R,.06,10,1,false,0,5.8),M('#7F976B'),B8.x+Math.cos(a)*r,.05,B8.z+Math.sin(a)*r);pd.rotation.y=rand(0,6);world.add(pd);addWaterPad(pd,R,i%4===0);}
  // arbres i sol de l'alba
- for(let i=0;i<NQ(50);i++){const a=rand(0,6.28),r=rand(22,36),x=Math.cos(a)*r,z=-10+Math.sin(a)*r;if(z>14)continue;const t=new THREE.Group();t.position.set(x,g8(x,z),z);t.add(mesh(new THREE.CylinderGeometry(.25,.35,2.4,5),M('#7d5c3c'),0,1.2,0));t.add(mesh(new THREE.IcosahedronGeometry(rand(1.4,2.2),0),M(['#7F976B','#6f8a5a','#8fa36e'][i%3]),0,3.2,0));world.add(t);}
+ for(let i=0;i<NQ(50);i++){const a=rand(0,6.28),r=rand(22,36),x=Math.cos(a)*r,z=-10+Math.sin(a)*r;if(z>14||(z>-2&&Math.abs(x)<11))continue;const t=new THREE.Group();t.position.set(x,g8(x,z),z);t.add(mesh(new THREE.CylinderGeometry(.25,.35,2.4,5),M('#7d5c3c'),0,1.2,0));t.add(mesh(new THREE.IcosahedronGeometry(rand(1.4,2.2),0),M(['#7F976B','#6f8a5a','#8fa36e'][i%3]),0,3.2,0));world.add(t);}
  const sunD=new THREE.Mesh(new THREE.CircleGeometry(5,18),new THREE.MeshBasicMaterial({color:'#f6d38a',fog:false}));sunD.position.set(28,8,-58);sunD.lookAt(0,0,0);world.add(sunD);
  // zona de posta al centre
  P8.ring=new THREE.Mesh(new THREE.RingGeometry(2,2.6,28),new THREE.MeshBasicMaterial({color:'#fff2c8',transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));P8.ring.rotation.x=-Math.PI/2;P8.ring.position.set(B8.x,.08,B8.z);world.add(P8.ring);
