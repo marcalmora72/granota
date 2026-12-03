@@ -997,6 +997,35 @@ function discoverGuideActor(a){
  if(G.fauna.has(a.name))return;G.fauna.add(a.name);try{localStorage.setItem('granota-fauna',JSON.stringify([...G.fauna]));}catch(_){}
  worldLabel(a.name+' · Nou al quadern!',a.model.position.clone().add(V(0,1.3,0)),2.5,'croac');
 }
+// El gripau no es deixa travessar: si t'acostes, salta i s'aparta; de tant en tant també fa un saltet sol.
+function toadGround(a,x,z){return G.cur===EP4?ribaPlantGround(x,z)+.04:a.home.y;}
+function toadSpotOk(a,x,z){
+ if(Math.hypot(x-a.home.x,z-a.home.z)>4)return false;
+ if(G.cur===EP4)return ribaLevel(x,z)===ribaLevel(a.home.x,a.home.z)&&!ribaStemWall(x,z);
+ return true;
+}
+function hopGuideToad(a,dt,player){
+ const m=a.model;
+ if(a.hop){
+  const h=a.hop;h.k=Math.min(1,h.k+dt/h.dur);
+  const x=lerp(h.fx,h.tx,h.k),z=lerp(h.fz,h.tz,h.k);
+  m.position.set(x,lerp(h.fy,toadGround(a,h.tx,h.tz),h.k)+Math.sin(Math.PI*h.k)*h.hgt,z);
+  m.rotation.x=-Math.cos(Math.PI*h.k)*.25;
+  if(h.k>=1){a.hop=null;m.rotation.x=0;a.nextHop=G.t+rand(4,8);}
+  return;
+ }
+ if(a.nextHop===undefined)a.nextHop=G.t+rand(2,6);
+ const P=m.position,near=player&&Math.hypot(player.x-P.x,player.z-P.z)<1.9;
+ if(!near&&G.t<a.nextHop)return;
+ const away=near?Math.atan2(P.x-player.x,P.z-player.z):rand(0,Math.PI*2),dist=near?1.8:.8;
+ for(const turn of [0,.6,-.6,1.2,-1.2,1.9,-1.9,Math.PI]){
+  const ang=away+turn,tx=P.x+Math.sin(ang)*dist,tz=P.z+Math.cos(ang)*dist;
+  if(!toadSpotOk(a,tx,tz))continue;
+  a.hop={fx:P.x,fz:P.z,fy:P.y,tx,tz,k:0,dur:near?.45:.35,hgt:near?.55:.3};
+  m.rotation.y=ang;if(near)noise(.05,.08,500);return;
+ }
+ a.nextHop=G.t+1;
+}
 function animateGuideActors(dt,player){
  if(!world)return;
  for(const a of GUIDE_ACTORS){const m=a.model,u=m.userData,t=G.t*a.speed+a.phase;
@@ -1009,12 +1038,13 @@ function animateGuideActors(dt,player){
   if(u.wings)u.wings.forEach((w,i)=>{w.rotation.x=Math.sin(t*(a.behavior==='fly'?12:7)+i)*.42;w.rotation.z=Math.sin(t*6+i)*.12;});
   if(u.legs)u.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*5+i*Math.PI)*.22);
   if(u.head)u.head.rotation.y=Math.sin(t*1.4)*.08;
+  if(a.key==='gripau'&&a.behavior==='idle')hopGuideToad(a,dt,player);
   if(player&&m.position.distanceTo(player)<a.range)discoverGuideActor(a);
  }
 }
 function spawnChapterFauna(ch){
  clearGuideActors();
- const water=(x,z)=>bassaFloor(x,z)+1.15, shore=(x,z)=>ribaGround(x,z)+.04;
+ const water=(x,z)=>bassaFloor(x,z)+1.15, shore=(x,z)=>ribaPlantGround(x,z)+.04;
  if(ch<=3){
   addGuideActor('peixos petits','peixet',-8,-5,water(-8,-5),'swim',.8,null,3.8);
   addGuideActor('peix no autòcton','peixIntro',8,-8,water(8,-8),'swim',.9,null,4.5);
@@ -1031,8 +1061,8 @@ function spawnChapterFauna(ch){
   addGuideActor('gripau comú','gripau',15,-8,shore(15,-8)+.04,'idle',.85,null,3.5);
   addGuideActor('eriçó fosc','erico',-17,-20,shore(-17,-20)+.04,'walk',.8,null,3.5);
   addGuideActor('tritó','trito',-5,8,bassaFloor(-5,8)+.12,'swim',.9,null,3);
-  addGuideActor('aranya','aranya',10,-18,shore(10,-18)+1.2,'idle',.85,'aranya',2.5);
-  addGuideActor('camaleó','camaleó',-19,-22,shore(-19,-22)+.8,'idle',.9,'camaleó',3.5);
+  addGuideActor('aranya','aranya',10,-18,ribaPlantGround(10,-18)+.02,'idle',.85,'aranya',2.5);
+  addGuideActor('camaleó','camaleó',-19,-22,shore(-19,-22),'idle',.9,'camaleó',3.5);
  }
  if(ch===5){
   const z1=-42,z2=-92,x1=CX(z1)+WD(z1)+1.8,x2=CX(z2)-WD(z2)-1.5;
@@ -1962,7 +1992,7 @@ function buildRiba(){
  for(let i=0;i<NQ(140);i++){const x=rand(-26,26),z=rand(-28,2);if(ribaLevel(x,z)<1)continue;tuft(x,z,false);}
  [[-10,-4],[10,-8],[-4,-9],[12,-13],[-12,-15],[5,-18],[-7,-22],[2,-24]].forEach(([x,z])=>tuft(x,z,true));
  buildRibaMaze(tuft);
- R4.wet.forEach(w=>{for(let k=0;k<6;k++){const mo=mesh(new THREE.IcosahedronGeometry(rand(.2,.4),0),M(['#6d8a4a','#7d9a52'][k%2]),w.x+rand(-w.r,w.r)*.7,ribaGround(w.x,w.z)+.05,w.z+rand(-w.r,w.r)*.7);mo.scale.y=.35;world.add(mo);}});
+ R4.wet.forEach(w=>{for(let k=0;k<6;k++){const mx=w.x+rand(-w.r,w.r)*.7,mz=w.z+rand(-w.r,w.r)*.7,mo=mesh(new THREE.IcosahedronGeometry(rand(.2,.4),0),M(['#6d8a4a','#7d9a52'][k%2]),mx,ribaPlantGround(mx,mz)+.02,mz);mo.scale.y=.35;world.add(mo);}});
  // tronc caigut i refugi de dalt
  R4.goal=V(0,RIBA_H[3],-21);
  R4.hide.push({x:R4.goal.x,z:R4.goal.z,r:2.1});
