@@ -1049,9 +1049,15 @@ function animateGuideActors(dt,player){
   if(u.legs)u.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*5+i*Math.PI)*.22);
   if(u.head)u.head.rotation.y=Math.sin(t*1.4)*.08;
   if(a.key==='gripau'&&a.behavior==='idle')hopGuideToad(a,dt,player);
-  if(player&&m.position.distanceTo(player)<a.range)discoverGuideActor(a);
+  if(player){
+   // els que volen alt (àguila, lloro) es compten per la distància a terra, i també si els mires de lluny amb el botó del mig
+   const flying=a.behavior==='fly'&&m.position.y-player.y>3,flat=Math.hypot(m.position.x-player.x,m.position.z-player.z);
+   if(m.position.distanceTo(player)<a.range||(flying&&flat<a.range))discoverGuideActor(a);
+   else if(skyLook>.5&&flat<45){_skyFrustum.setFromProjectionMatrix(_skyMat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));if(_skyFrustum.containsPoint(m.position))discoverGuideActor(a);}
+  }
  }
 }
+const _skyFrustum=new THREE.Frustum(),_skyMat=new THREE.Matrix4();
 function spawnChapterFauna(ch){
  clearGuideActors();
  const water=(x,z)=>bassaFloor(x,z)+1.15, shore=(x,z)=>ribaPlantGround(x,z)+.04;
