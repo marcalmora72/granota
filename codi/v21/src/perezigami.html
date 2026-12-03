@@ -519,7 +519,7 @@ const birdCall=()=>{const a=audio();if(!a)return;const t=a.currentTime;for(let i
 const plop=()=>tone(900,160,.14,'sine',.22),gulp=()=>tone(260,640,.1,'triangle',.15),thwip=()=>tone(1400,380,.09,'sine',.12),crack=()=>noise(.07,.3,2200),chime=()=>{tone(660,990,.25,'triangle',.12);setTimeout(()=>tone(880,1320,.3,'triangle',.1),140);};
 
 /* ---------- estat, HUD i etiquetes ---------- */
-const SECRETS={'Fàcils':['ous de la bassa natal','germans capgrossos','granota guia','granotes germanes','blauet','ànec','peix','tortuga','larva de libèl·lula','colom','pollastre','gat','gos','porc','conill','pardal','ocell','au'],'Amagats':['posta d’ous','cigala','oreneta','corb','cargol','aranya','ratolí','serp','esquirol','gall dindi'],'Rars':['mussol','ratpenat','guineu','cigne','colibrí','lloro','camaleó']};
+const SECRETS={'Fàcils':['ous de la bassa natal','germans capgrossos','granota guia','granotes germanes','blauet','ànec','peixos petits','tortuga','larva de libèl·lula','colom','pollastre','gat','gos','porc','conill','pardal','ocell','au'],'Amagats':['posta d’ous','cigala','oreneta','corb','cargol','aranya','ratolí','serp','esquirol','gall dindi'],'Rars':['mussol','ratpenat','guineu','cigne','colibrí','lloro','camaleó']};
 const SECRET_TOTAL=Object.values(SECRETS).flat().length;
 const G={t:0,cur:null,paused:true,vida:100,meta:0,found:new Set(),actions:new Set(),keys:{},mturn:0};
 try{JSON.parse(localStorage.getItem('granota-secrets')||'[]').forEach(s=>G.found.add(s));}catch(e){}
@@ -741,7 +741,7 @@ function makeFrogSisters(){
  return sisters;
 }
 function makeGuideFrog(){return makeFrog('#8a9a52','#5f6e36');}
-const SECRET_MODELS={'granota guia':makeGuideFrog,'granotes germanes':makeFrogSisters,'ous de la bassa natal':makeFamilyClutch,'germans capgrossos':makeTadpoleSiblings,'peix':makeFish,'ratpenat':makeBat,'mussol':makeOwl,'oreneta':makeSwallow,'blauet':makeBird,'posta d’ous':makeShelteredClutch,'tortuga':makeTurtle,'larva de libèl·lula':makeLarva,'serp':makeSnake,'ànec':makeDuck,'cargol':makeSnail,'conill':()=>makeImported('conill',1.25),'aranya':()=>makeImported('aranya',1.2),'camaleó':()=>makeImported('camaleo',1.35),
+const SECRET_MODELS={'granota guia':makeGuideFrog,'granotes germanes':makeFrogSisters,'ous de la bassa natal':makeFamilyClutch,'germans capgrossos':makeTadpoleSiblings,'peixos petits':makeFish,'ratpenat':makeBat,'mussol':makeOwl,'oreneta':makeSwallow,'blauet':makeBird,'posta d’ous':makeShelteredClutch,'tortuga':makeTurtle,'larva de libèl·lula':makeLarva,'serp':makeSnake,'ànec':makeDuck,'cargol':makeSnail,'conill':()=>makeImported('conill',1.25),'aranya':()=>makeImported('aranya',1.2),'camaleó':()=>makeImported('camaleo',1.35),
  'fig:ou':()=>{const e=makeEgg(.9);e.userData.emb.userData.tail.rotation.y=1.3;return e;},
  'fig:capgròs':()=>makeTadpole(),
  'fig:capgròs amb potes':()=>{
@@ -751,8 +751,9 @@ const SECRET_MODELS={'granota guia':makeGuideFrog,'granotes germanes':makeFrogSi
   return tadpole;
  },
  'fig:granoteta':()=>makeFroglet(),
- 'fig:granota jove':()=>makeFrog(),
- 'fig:granota cantaire':()=>{const f=makeFrog();f.userData.throat.scale.setScalar(1.1);return f;},
+ // jove: petita i verd clar; cantaire: sacs vocals inflats; adulta (foto): la més grossa i fosca
+ 'fig:granota jove':()=>{const f=makeFrog('#a3c463','#76994a');f.scale.setScalar(.8);return f;},
+ 'fig:granota cantaire':()=>{const f=makeFrog('#7da64e','#56803a');for(const sx of[-1,1]){const sac=mesh(new THREE.IcosahedronGeometry(.17,0),M('#ece4c6'),sx*.41,.56,.34);sac.scale.set(1,.85,1);f.add(sac);}return f;},
  'fig:granota adulta':()=>{const f=makeFrog('#6f9a45','#4d7a2c');f.scale.setScalar(1.15);return f;},
  'fig:la nova posta':()=>{const g=new THREE.Group();for(let i=0;i<9;i++){const e=makeEgg(.3);e.position.set(rand(-.6,.6),rand(-.2,.3),rand(-.6,.6));g.add(e);}const a=makeFrog();a.scale.setScalar(.5);a.position.set(-1.3,-.4,0);a.rotation.y=.8;const b=makeFrog('#86a95a','#5c8040');b.scale.setScalar(.5);b.position.set(1.3,-.4,0);b.rotation.y=-.8;g.add(a,b);return g;}};
 // sons dels animals del quadern (sintetitzats)
@@ -778,7 +779,7 @@ function removeClutchBaseForJournal(model){model.traverse(o=>{if(!o.isMesh||!o.g
 function frames(name){if(frameCache[name])return frameCache[name];const mk=SECRET_MODELS[name];if(!mk)return null;
  try{if(!thumbR){thumbR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thumbR.setSize(180,180);thumbR.outputColorSpace=THREE.SRGBColorSpace;thumbR.toneMapping=THREE.ACESFilmicToneMapping;thumbR.toneMappingExposure=1.25;}
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff3da,0x8c7b58,2.0));sc.add(new THREE.AmbientLight(0xffedcf,1.8));const omni=new THREE.PointLight('#fff0d4',2,14,2);omni.position.set(1,2,4);sc.add(omni);const d=new THREE.DirectionalLight(0xffe1b0,2.1);d.position.set(3,6,4);sc.add(d);const fill=new THREE.DirectionalLight(0xfff4df,1.5);fill.position.set(-4,2,6);sc.add(fill);
-  const piv=new THREE.Group(),m=mk();if(name==='posta d’ous')removeClutchBaseForJournal(m);piv.add(m);const closeFrogPortrait=name==='fig:granoteta'||name==='granota guia';const box=new THREE.Box3().setFromObject(m,closeFrogPortrait),c=box.getCenter(V()),sz=box.getSize(V()).length();m.position.sub(c);sc.add(piv);
+  const piv=new THREE.Group(),m=mk();if(name==='posta d’ous')removeClutchBaseForJournal(m);piv.add(m);const closeFrogPortrait=name==='fig:granoteta'||name==='granota guia'||name.startsWith('fig:granota ');const box=new THREE.Box3().setFromObject(m,closeFrogPortrait),c=box.getCenter(V()),sz=box.getSize(V()).length();m.position.sub(c);sc.add(piv);
   const cam=new THREE.PerspectiveCamera(32,1,.01,100);
   const framing=closeFrogPortrait?2.1:name==='granotes germanes'?1.3:1;
   cam.position.set(0,sz*.6,sz*1.5).multiplyScalar(framing);cam.lookAt(0,0,0);thumbR.setClearColor(0x000000,0);
@@ -959,11 +960,11 @@ GUIDE_ANIMALS.aneguet=()=>{const duck=buildGuideDuckling(),legs=[];for(const sx 
 Object.assign(SECRET_MODELS,{"colom":()=>GUIDE_ANIMALS.colom(),"pollastre":()=>GUIDE_ANIMALS.pollastre(),"gat":()=>GUIDE_ANIMALS.gat(),"gos":()=>GUIDE_ANIMALS.gos(),"porc":()=>GUIDE_ANIMALS.porc(),"pardal":()=>GUIDE_ANIMALS.pardal(),"ocell":()=>GUIDE_ANIMALS.ocell(),"au":()=>GUIDE_ANIMALS.au(),"cigala":()=>GUIDE_ANIMALS.cigala(),"corb":()=>GUIDE_ANIMALS.corb(),"ratolí":()=>GUIDE_ANIMALS.ratoli(),"esquirol":()=>GUIDE_ANIMALS.esquirol(),"gall dindi":()=>GUIDE_ANIMALS.gallDindi(),"guineu":()=>GUIDE_ANIMALS.guineu(),"cigne":()=>GUIDE_ANIMALS.cigne(),"colibrí":()=>GUIDE_ANIMALS.colibri(),"lloro":()=>GUIDE_ANIMALS.lloro()});
 
 const FAUNA=[
- ['peixos petits','peixet',[1,2,3],3.5],['peix no autòcton','peixIntro',[1,2,3],4.5],['larves aquàtiques','larva',[1,2,3],3],
+ ['peix no autòcton','peixIntro',[1,2,3],4.5],['larves aquàtiques','larva',[1,2,3],3],
  ['escarabat aquàtic','escarabat',[1,2,3],3],["sabater d'aigua",'sabater',[1,2,3,4,5],3],['tritó','trito',[1,2,3,4],3],
  ['libèl·lula','libellula',[4,5,8],3.5],['mosca','mosca',[4],3],['abella','abella',[5,8],3],['papallona','papallona',[4,5,8],3.5],['formiga','formiga',[4],2.5],
  ['gripau comú','gripau',[4,6],3.5],['sargantana','sargantana',[5],3],['llangardaix ocel·lat','llangardaix',[5],3.5],['eriçó fosc','erico',[4,5],3.5],
- ['blauet','blauet',[5],5],['gaig blau','gaig',[5],6],['aneguet','aneguet',[8],5],['vaca','vaca',[7],7],['anyell','anyell',[7],6]
+ ['gaig blau','gaig',[5],6],['aneguet','aneguet',[8],5],['vaca','vaca',[7],7],['anyell','anyell',[7],6]
 ];
 const FAUNA_FACTS={
  'peixos petits':["Neden en grup: així és més difícil que un depredador n'atrapi un.","Mengen insectes i larves que cauen a l'aigua."],
@@ -1052,7 +1053,7 @@ function spawnChapterFauna(ch){
  clearGuideActors();
  const water=(x,z)=>bassaFloor(x,z)+1.15, shore=(x,z)=>ribaPlantGround(x,z)+.04;
  if(ch<=3){
-  addGuideActor('peixos petits','peixet',-8,-5,water(-8,-5),'swim',.8,null,3.8);
+  addGuideActor('peixos petits','peixet',-8,-5,water(-8,-5),'swim',.8,'peixos petits',3.8);
   addGuideActor('peix no autòcton','peixIntro',8,-8,water(8,-8),'swim',.9,null,4.5);
   addGuideActor('larves aquàtiques','larva',-4,7,bassaFloor(-4,7)+.12,'swim',.75,null,3);
   addGuideActor('escarabat aquàtic','escarabat',5,4,bassaFloor(5,4)+.1,'swim',.85,null,3);
@@ -1078,7 +1079,7 @@ function spawnChapterFauna(ch){
   addGuideActor('sargantana','sargantana',x1,-115,groundAt(x1,-115)+.04,'walk',.85,null,3);
   addGuideActor('llangardaix ocel·lat','llangardaix',x2,-148,groundAt(x2,-148)+.04,'walk',1.05,null,3.5);
   addGuideActor('eriçó fosc','erico',x1,-175,groundAt(x1,-175)+.04,'walk',.85,null,3.5);
-  addGuideActor('blauet','blauet',x2,-36,groundAt(x2,-36)+2.2,'idle',.85,null,5);
+  addGuideActor('blauet','blauet',x2,-36,groundAt(x2,-36)+2.2,'idle',.85,'blauet',5);
   addGuideActor('gaig blau','gaig',x1,-76,groundAt(x1,-76)+3.6,'idle',.9,null,6);
   // Espècies pròpies de la vora del torrent, distribuïdes al llarg del recorregut.
   const secrets=[['conill','conill',x1,-24],['ocell','ocell',x2,-55],['au','au',CX(-98),-98],['cigala','cigala',x1,-82],['esquirol','esquirol',x2,-128],['lloro','lloro',x1,-205]];
@@ -1105,7 +1106,7 @@ function spawnChapterFauna(ch){
  }
 }
 
-const JOURNAL_PHOTOS=Object.freeze({"aranya": "fotos/aranya.jpg", "granota guia": "fotos/granota_guia.jpg", "germans capgrossos": "fotos/germans_capgrossos.jpg", "granotes germanes": "fotos/granotes_germanes.jpg", "conill": "fotos/conill.jpg", "porc": "fotos/porc.jpg", "guineu": "fotos/guineu.jpg", "esquirol": "fotos/esquirol.jpg", "ratpenat": "fotos/ratpenat.jpg", "ratolí": "fotos/ratoli.jpg", "gat": "fotos/gat.jpg", "gos": "fotos/gos.jpg", "mussol": "fotos/mussol.jpg", "blauet": "fotos/blauet.jpg", "lloro": "fotos/lloro.jpg", "oreneta": "fotos/oreneta.jpg", "colibrí": "fotos/colibri.jpg", "corb": "fotos/corb.jpg", "pardal": "fotos/pardal.jpg", "pollastre": "fotos/pollastre.jpg", "gall dindi": "fotos/gall_dindi.jpg", "cigne": "fotos/cigne.jpg", "colom": "fotos/colom.jpg", "ànec": "fotos/anec.jpg", "camaleó": "fotos/camaleo.jpg", "serp": "fotos/serp.jpg", "tortuga": "fotos/tortuga.jpg", "cargol": "fotos/cargol.jpg", "fig:capgròs": "fotos/fig_capgros.jpg", "fig:capgròs amb potes": "fotos/fig_capgros_amb_potes.jpg", "gripau comú": "fotos/gripau.jpg", "fig:granota jove": "fotos/fig_granota_jove.jpg", "fig:granota cantaire": "fotos/fig_granota_cantaire.jpg", "fig:granota adulta": "fotos/fig_granota_adulta.jpg", "ous de la bassa natal": "fotos/ous_de_la_bassa_natal.jpg", "larva de libèl·lula": "fotos/larva_de_libellula.jpg", "fig:ou": "fotos/fig_ou.jpg", "peixos petits": "fotos/peixos_petits.jpg", "escarabat aquàtic": "fotos/escarabat_aquatic.jpg"});
+const JOURNAL_PHOTOS=Object.freeze({"ocell": "fotos/ocell.jpg", "peixos petits": "fotos/peixos_petits.jpg", "cigala": "fotos/cigala.jpg", "peix no autòcton": "fotos/peix_no_autocton.jpg", "larves aquàtiques": "fotos/larves_aquatiques.jpg", "sabater d'aigua": "fotos/sabater.jpg", "tritó": "fotos/trito.jpg", "libèl·lula": "fotos/libellula.jpg", "mosca": "fotos/mosca.jpg", "abella": "fotos/abella.jpg", "papallona": "fotos/papallona.jpg", "formiga": "fotos/formiga.jpg", "sargantana": "fotos/sargantana.jpg", "llangardaix ocel·lat": "fotos/llangardaix.jpg", "eriçó fosc": "fotos/erico.jpg", "aneguet": "fotos/aneguet.jpg", "vaca": "fotos/vaca.jpg", "anyell": "fotos/anyell.jpg", "au": "fotos/au.jpg", "posta d’ous": "fotos/posta_ous.jpg", "aranya": "fotos/aranya.jpg", "granota guia": "fotos/granota_guia.jpg", "germans capgrossos": "fotos/germans_capgrossos.jpg", "granotes germanes": "fotos/granotes_germanes.jpg", "conill": "fotos/conill.jpg", "porc": "fotos/porc.jpg", "guineu": "fotos/guineu.jpg", "esquirol": "fotos/esquirol.jpg", "ratpenat": "fotos/ratpenat.jpg", "ratolí": "fotos/ratoli.jpg", "gat": "fotos/gat.jpg", "gos": "fotos/gos.jpg", "mussol": "fotos/mussol.jpg", "blauet": "fotos/blauet.jpg", "lloro": "fotos/lloro.jpg", "oreneta": "fotos/oreneta.jpg", "colibrí": "fotos/colibri.jpg", "corb": "fotos/corb.jpg", "pardal": "fotos/pardal.jpg", "pollastre": "fotos/pollastre.jpg", "gall dindi": "fotos/gall_dindi.jpg", "cigne": "fotos/cigne.jpg", "colom": "fotos/colom.jpg", "ànec": "fotos/anec.jpg", "camaleó": "fotos/camaleo.jpg", "serp": "fotos/serp.jpg", "tortuga": "fotos/tortuga.jpg", "cargol": "fotos/cargol.jpg", "fig:capgròs": "fotos/fig_capgros.jpg", "fig:capgròs amb potes": "fotos/fig_capgros_amb_potes.jpg", "gripau comú": "fotos/gripau.jpg", "fig:granota adulta": "fotos/fig_granota_adulta.jpg", "ous de la bassa natal": "fotos/ous_de_la_bassa_natal.jpg", "larva de libèl·lula": "fotos/larva_de_libellula.jpg", "fig:ou": "fotos/fig_ou.jpg", "escarabat aquàtic": "fotos/escarabat_aquatic.jpg"});
 const thumb=n=>JOURNAL_PHOTOS[n]??(()=>{const f=frames(n);return f?f[0]:null;})();
 let animT=null;function animImg(img,name){stopAnim();const f=frames(name);if(!f)return;let i=0;animT=setInterval(()=>{i=(i+1)%f.length;img.src=f[i];},70);}
 function stopAnim(){if(animT){clearInterval(animT);animT=null;}}
@@ -1141,7 +1142,7 @@ const FACTS={
  'granota guia':['La granota guia t’acompanya per la riba i el torrent.','T’ensenya a amagar-te entre les tiges, a saltar de replà en replà i a buscar insectes per menjar.'],
  'granotes germanes':['Al llarg del torrent Caganell i a la bassa del final hi viuen moltes granotes.','En aquesta història són totes de la mateixa família. Si rauques a prop seu, et responen.'],
  'ous de la bassa natal':['Els ous d’una mateixa posta s’agrupen dins d’una capa de gelatina.','A dins, els embrions es desenvolupen fins que surten com a capgrossos.'],
- 'germans capgrossos':['Els capgrossos de la mateixa posta poden néixer amb poca diferència de temps.','Neden movent la cua i sovint s’agrupen a prop de les plantes.'],'peix':['Respira sota l’aigua amb brànquies.','Els peixos petits s’amaguen entre la vegetació de la bassa.'],'posta d’ous':['La gelatina envolta i protegeix els ous.','Dels ous en sortiran capgrossos.'],'blauet':['Viu prop de rius i basses.','Sovint es deixa veure quan passa volant baix sobre l’aigua.','Es capbussa per capturar preses petites.'],
+ 'germans capgrossos':['Els capgrossos de la mateixa posta poden néixer amb poca diferència de temps.','Neden movent la cua i sovint s’agrupen a prop de les plantes.'],'peixos petits':['Respira sota l’aigua amb brànquies.','Els peixos petits s’amaguen entre la vegetació de la bassa.'],'posta d’ous':['La gelatina envolta i protegeix els ous.','Dels ous en sortiran capgrossos.'],'blauet':['Viu prop de rius i basses.','Sovint es deixa veure quan passa volant baix sobre l’aigua.','Es capbussa per capturar preses petites.'],
 'ànec':["L'ànec collverd és l'ànec més comú dels aiguamolls de Catalunya.","El mascle té el cap verd brillant; la femella és marró, per passar desapercebuda mentre cova.","Menja plantes i bestioles que troba posant el cap sota l'aigua i la cua enlaire."],
 'tortuga':["A les basses catalanes hi viu la tortuga d'estany, una espècie autòctona i protegida.","Surt a prendre el sol sobre pedres i troncs per escalfar-se.","Les tortugues de Florida, alliberades com a mascotes, li prenen el menjar i el lloc."],
 'larva de libèl·lula':["És la libèl·lula de petita: viu sota l'aigua i caça capgrossos.","Pot passar més d'un any dins la bassa abans de sortir i convertir-se en adulta.","Quan creix, s'enfila per una tija, s'obre l'esquena i en surt la libèl·lula amb ales."],
@@ -1171,11 +1172,11 @@ const FACTS={
 'colibrí':["No viu aquí: és d'Amèrica.","Bat les ales tan de pressa que fan un brunzit.","És l'únic ocell que pot volar enrere."],
 'lloro':["No viu aquí: és dels boscos tropicals.","Té dos dits davant i dos darrere, per agafar-se a les branques.","Pot imitar sons i paraules."],
 'camaleó':["No viu aquí: viu en terres més càlides.","Mou cada ull per separat, i mira dues coses alhora.","Atrapa insectes amb una llengua més llarga que el seu cos."]};
-const HINTS={'granota guia':'Acosta’t a la guia que t’espera al peu dels replans de la riba o segueix-la al torrent.','granotes germanes':'Rauca amb R a prop d’una granota del torrent o de la bassa final i escolta la resposta.','ous de la bassa natal':'Mira els ous que t’envolten a La gelatina.','germans capgrossos':'Observa com surten dels ous a La gelatina.','peix':'Capbussa’t a la bassa al peu de la riba.','posta d’ous':'Capbussa’t a la gran bassa al final del torrent. La posta és sota una fulla flotant.','blauet':'Quan tinguis les primeres potes, vigila els ocells que passen per sobre de la bassa.','ratpenat':"Quan el cor de la nit ja canta fort, rauca mentre volta per sobre teu.",'mussol':"Als camps, de nit, rauca prop de les tanques del primer camí.",'oreneta':"A la bassa nova, queda't quiet a la vora de l'aigua.",'tortuga':"A la bassa natal, queda't quiet una estona prop de la roca gran.",'ànec':"Quan tinguis potes, puja a respirar just a sota d'una ombra que sura.",'cargol':"A la riba, queda't quiet a la molsa humida, al costat del tronc.",'larva de libèl·lula':"Des de dins l'ou, mira al voltant: hi ha algú que et vigila des del fons.",'serp':"Al torrent, rauca prop d'unes bogues on brilla alguna cosa."};
+const HINTS={'granota guia':'Acosta’t a la guia que t’espera al peu dels replans de la riba o segueix-la al torrent.','granotes germanes':'Rauca amb R a prop d’una granota del torrent o de la bassa final i escolta la resposta.','ous de la bassa natal':'Mira els ous que t’envolten a La gelatina.','germans capgrossos':'Observa com surten dels ous a La gelatina.','peixos petits':'Capbussa’t a la bassa al peu de la riba o mira entre les plantes de la bassa natal.','posta d’ous':'Capbussa’t a la gran bassa al final del torrent. La posta és sota una fulla flotant.','blauet':'Quan tinguis les primeres potes, vigila els ocells que passen per sobre de la bassa.','ratpenat':"Quan el cor de la nit ja canta fort, rauca mentre volta per sobre teu.",'mussol':"Als camps, de nit, rauca prop de les tanques del primer camí.",'oreneta':"A la bassa nova, queda't quiet a la vora de l'aigua.",'tortuga':"A la bassa natal, queda't quiet una estona prop de la roca gran.",'ànec':"Quan tinguis potes, puja a respirar just a sota d'una ombra que sura.",'cargol':"A la riba, queda't quiet a la molsa humida, al costat del tronc.",'larva de libèl·lula':"Des de dins l'ou, mira al voltant: hi ha algú que et vigila des del fons.",'serp':"Al torrent, rauca prop d'unes bogues on brilla alguna cosa."};
 const SECRET_CHAPTERS={
  'ous de la bassa natal':[1],'germans capgrossos':[1],'larva de libèl·lula':[1,4],
  'tortuga':[2,4],'ànec':[3,4],'blauet':[3,5],
- 'peix':[1,2,3,4],'cargol':[4],'granota guia':[4,5],'granotes germanes':[5],'posta d’ous':[5],'serp':[5],
+ 'peixos petits':[1,2,3,4],'cargol':[4],'granota guia':[4,5],'granotes germanes':[5],'posta d’ous':[5],'serp':[5],
  'aranya':[4],'camaleó':[4],'conill':[5],'ocell':[5],'au':[5],'cigala':[5],'esquirol':[5],'lloro':[5],
  'ratpenat':[6],'mussol':[7],'gos':[7],'gat':[7],'porc':[7],'pollastre':[7],'gall dindi':[7],'ratolí':[7],'corb':[7],'guineu':[7],
  'oreneta':[8],'pardal':[8],'colom':[8],'cigne':[8],'colibrí':[8]
@@ -1876,7 +1877,7 @@ function buildRibaFauna(){
  add(makeTurtle(),-6,15,-2.55,1.1,'tortuga');
  add(makeLarva(),4,10,ribaBasinFloor(4,10)+.08,1.9,'larva de libèl·lula');
  add(makeDuck(),6,19,DUCK_HALF_SUBMERGED_Y,1.4,'ànec');
- add(makeFish(),0,17,-1.8,.72,'peix');
+ add(makeFish(),0,17,-1.8,.72,'peixos petits');
  R4.flies=[];
  R4.tongue=mesh(new THREE.CylinderGeometry(.04,.055,1,5).translate(0,.5,0),M('#d9737a'));
  R4.tongue.visible=false;world.add(R4.tongue);
@@ -1891,9 +1892,9 @@ function updateRibaFauna(player){
  for(const a of R4.underwater){
   let x,y,z,yaw,pitch=0;
   if(a.name==='tortuga'){const phase=G.t*.22;x=RW.cx+Math.cos(phase)*8.5;z=RW.cz+Math.sin(phase)*6.5;y=-1.05+Math.sin(phase*2.15)*.72;yaw=Math.atan2(-Math.sin(phase)*8.5,Math.cos(phase)*6.5);pitch=-Math.cos(phase*2.15)*.12;}
-  else{const angle=G.t*.65+a.x;x=a.x+Math.cos(angle)*a.r;z=a.z+Math.sin(angle)*a.r;y=a.name==='larva de libèl·lula'?ribaBasinFloor(x,z)+.08:a.y+Math.sin(angle*2)*.08;yaw=a.name==='peix'?Math.atan2(-Math.cos(angle),-Math.sin(angle)):Math.atan2(-Math.sin(angle),Math.cos(angle));}
+  else{const angle=G.t*.65+a.x;x=a.x+Math.cos(angle)*a.r;z=a.z+Math.sin(angle)*a.r;y=a.name==='larva de libèl·lula'?ribaBasinFloor(x,z)+.08:a.y+Math.sin(angle*2)*.08;yaw=a.name==='peixos petits'?Math.atan2(-Math.cos(angle),-Math.sin(angle)):Math.atan2(-Math.sin(angle),Math.cos(angle));}
   a.model.position.set(x,y,z);a.model.rotation.set(pitch,yaw,0);a.model.userData.anim?.(G.t);
-  if(a.name&&(a.name!=='peix'||EP4.diveDepth>.32)&&a.model.position.distanceTo(player)<2.8)addSecret(a.name);
+  if(a.name&&(a.name!=='peixos petits'||EP4.diveDepth>.32)&&a.model.position.distanceTo(player)<2.8)addSecret(a.name);
  }
 
 }
