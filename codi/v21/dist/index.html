@@ -1196,11 +1196,11 @@ function cell(key,label,found,extra,preview=false){
 }
 function renderQuadern(){
  const activeFigure=currentFigure();
- const figs=`<div class="tier">Figures de la granota <span class="small">(una fase per capítol)</span></div><div class="grid">${FIGS.map(([n],i)=>{
+ const figs=`<div class="tier">Figures de la granota · ${G.figs.size}/${FIGS.length} <span class="small">(una fase per capítol)</span></div><div class="grid">${FIGS.map(([n],i)=>{
   const found=G.figs.has(n);
   return cell('fig:'+n,n,found,`data-fig="${i}"`,!found&&i===activeFigure);
  }).join('')}</div>`;
- const secrets=Object.entries(SECRETS).map(([t,l])=>`<div class="tier">Secrets ${t.toLowerCase()}</div><div class="grid">${l.map(n=>cell(n,n,G.found.has(n),`data-n="${n}" data-t="${t}"`)).join('')}</div>`).join('');
+ const secrets=Object.entries(SECRETS).map(([t,l])=>`<div class="tier">Secrets ${t.toLowerCase()} · ${l.filter(n=>G.found.has(n)).length}/${l.length}</div><div class="grid">${l.map(n=>cell(n,n,G.found.has(n),`data-n="${n}" data-t="${t}"`)).join('')}</div>`).join('');
  const fauna=`<div class="tier">Animals del camí · ${G.fauna.size}/${FAUNA.length}</div><div class="grid">${FAUNA.map(([n])=>cell(n,n,G.fauna.has(n),`data-fa="${n}"`)).join('')}</div>`;
  $('#qBody').innerHTML=figs+secrets+fauna+`<p class="small">${G.figs.size} de ${FIGS.length} figures · ${G.found.size} de ${SECRET_TOTAL} secrets · ${G.fauna.size} de ${FAUNA.length} animals del camí. Toca una foto per veure-la gran.</p>`;
  const stats=runStats();
