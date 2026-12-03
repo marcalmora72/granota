@@ -204,12 +204,19 @@ class Model:
                     N += [nn] * 3
                 N = np.array(N, np.float32)
                 C = np.repeat(np.array(n.cols, np.float32), 3, axis=0)
+                UV = []
+                for t, nn in zip(n.tris, N[::3]):
+                    ax = int(np.argmax(np.abs(nn)))
+                    keep = [i for i in range(3) if i != ax]
+                    UV += [(np.asarray(v)[keep] + np.array(n.translation)[keep]) * 1.6 for v in t]
+                UV = np.array(UV, np.float32)
                 pa = len(accessors)
                 accessors.append({'bufferView': add_view(P.tobytes()), 'componentType': 5126, 'count': len(P), 'type': 'VEC3',
                                   'min': P.min(0).tolist(), 'max': P.max(0).tolist()})
                 accessors.append({'bufferView': add_view(N.tobytes()), 'componentType': 5126, 'count': len(N), 'type': 'VEC3'})
                 accessors.append({'bufferView': add_view(C.tobytes()), 'componentType': 5126, 'count': len(C), 'type': 'VEC3'})
-                meshes.append({'name': n.name, 'primitives': [{'attributes': {'POSITION': pa, 'NORMAL': pa + 1, 'COLOR_0': pa + 2}, 'material': 0}]})
+                accessors.append({'bufferView': add_view(UV.tobytes()), 'componentType': 5126, 'count': len(UV), 'type': 'VEC2'})
+                meshes.append({'name': n.name, 'primitives': [{'attributes': {'POSITION': pa, 'NORMAL': pa + 1, 'COLOR_0': pa + 2, 'TEXCOORD_0': pa + 3}, 'material': 0}]})
                 nd['mesh'] = len(meshes) - 1
             kids = [emit(c) for c in n.children]
             if kids:

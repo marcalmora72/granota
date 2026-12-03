@@ -97,7 +97,7 @@ def optimize(src):
         out_dir = os.path.join(ROOT, 'models', prof)
         os.makedirs(out_dir, exist_ok=True)
         out = os.path.join(out_dir, name + '.glb')
-        cmd = [GLTFPACK, '-i', tmp, '-o', out, '-noq', '-kn', '-km', '-ke', '-c']
+        cmd = [GLTFPACK, '-i', tmp, '-o', out, '-noq', '-kn', '-km', '-ke', '-kv', '-c']
         if cfg['tris'] and tris > cfg['tris'] * 1.2 and not j.get('skins'):
             cmd += ['-si', f'{cfg["tris"] / tris:.3f}']
         subprocess.run(cmd, check=True, capture_output=True)
