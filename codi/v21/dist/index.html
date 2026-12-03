@@ -765,6 +765,51 @@ function sweep(f0,f1,d,type='sine',v=.15,delay=0){const a=audio();if(!a)return;c
 function hiss(d=.6,v=.15,hp=3000){const a=audio();if(!a)return;const b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/c.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.connect(f);f.connect(g);g.connect(OUT());s.start();}
 function buzz(d=.6,f=180,v=.08){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='sawtooth';o.frequency.value=f;l.frequency.value=38;lg.gain.value=v*.6;l.connect(lg);lg.connect(g.gain);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f*4;o.connect(fl);fl.connect(g);g.connect(OUT());o.start(t);l.start(t);o.stop(t+d);l.stop(t+d);}
 const ANIMAL_SND={
+ 'ous de la bassa natal':()=>{bubbleSnd(.08);setTimeout(()=>bubbleSnd(.07,true),200);setTimeout(()=>bubbleSnd(.06),420);},
+ 'germans capgrossos':()=>{for(let i=0;i<5;i++)setTimeout(()=>bubbleSnd(.07),i*90);},
+ 'granota guia':()=>croacSnd(1,.24),
+ 'granotes germanes':()=>{croacSnd(1.05,.2);setTimeout(()=>croacSnd(1.25,.18),380);},
+ 'blauet':()=>{sweep(5000,5600,.12,'sine',.1);sweep(5000,5600,.12,'sine',.1,.25);},
+ 'peixos petits':()=>{plop();setTimeout(()=>bubbleSnd(.06),160);},
+ 'colom':()=>{sweep(330,300,.22,'triangle',.16);sweep(400,290,.45,'triangle',.18,.3);sweep(330,300,.25,'triangle',.12,.85);},
+ 'pollastre':()=>{for(let i=0;i<4;i++)sweep(820,560,.07,'square',.045,i*.13);},
+ 'gat':()=>{sweep(480,860,.18,'triangle',.16);sweep(860,420,.4,'triangle',.16,.18);},
+ 'gos':()=>{[0,.3].forEach(d=>{sweep(560,230,.13,'sawtooth',.11,d);setTimeout(()=>noise(.05,.12,800),d*1000);});},
+ 'porc':()=>{[0,.32].forEach(d=>sweep(240,170,.2,'sawtooth',.1,d));},
+ 'conill':()=>{[0,.18,.36].forEach(d=>{sweep(130,60,.1,'sine',.3,d);setTimeout(()=>noise(.03,.06,600),d*1000);});},
+ 'pardal':()=>{for(let i=0;i<5;i++)sweep(3600+rand(-300,300),4600,.05,'sine',.08,i*.1);},
+ 'ocell':()=>birdCall(),
+ 'au':()=>{sweep(2700,1800,.55,'sawtooth',.05);sweep(2900,2000,.4,'sine',.06,.6);},
+ 'posta d’ous':()=>{bubbleSnd(.07);setTimeout(()=>bubbleSnd(.06,true),180);},
+ 'cigala':()=>buzz(1.4,4800,.035),
+ 'corb':()=>{[0,.35,.7].forEach(d=>sweep(720,480,.24,'sawtooth',.09,d));},
+ 'aranya':()=>{for(let i=0;i<6;i++)setTimeout(()=>noise(.008,.1,5000),i*55+rand(0,30));},
+ 'ratolí':()=>{[0,.12,.3].forEach(d=>sweep(6200,7400,.05,'sine',.07,d));},
+ 'esquirol':()=>{for(let i=0;i<9;i++)sweep(3200,2400,.035,'square',.035,i*.06);},
+ 'gall dindi':()=>{for(let i=0;i<7;i++)sweep(620,420,.06,'sawtooth',.07,i*.07);},
+ 'guineu':()=>{sweep(900,1500,.12,'sawtooth',.08);sweep(1500,700,.3,'sawtooth',.07,.12);},
+ 'cigne':()=>{sweep(520,430,.3,'sawtooth',.08);sweep(520,430,.3,'sawtooth',.07,.4);},
+ 'colibrí':()=>{buzz(.8,110,.06);sweep(6000,7000,.04,'sine',.06,.3);},
+ 'lloro':()=>{sweep(1800,2700,.14,'sawtooth',.07);sweep(2700,1500,.22,'sawtooth',.07,.15);},
+ 'camaleó':()=>hiss(.4,.06,2500),
+ 'peix no autòcton':()=>{plop();setTimeout(()=>bubbleSnd(.08,true),200);},
+ 'larves aquàtiques':()=>{for(let i=0;i<5;i++)setTimeout(()=>bubbleSnd(.05),i*80);},
+ 'escarabat aquàtic':()=>{bubbleSnd(.07,true);for(let i=0;i<3;i++)setTimeout(()=>noise(.01,.12,3500),200+i*60);},
+ "sabater d'aigua":()=>{for(let i=0;i<3;i++)setTimeout(()=>dripSnd(.06),i*170);},
+ 'tritó':()=>{bubbleSnd(.07);setTimeout(()=>bubbleSnd(.06,true),250);},
+ 'libèl·lula':()=>buzz(.7,120,.06),
+ 'mosca':()=>buzz(.9,220,.07),
+ 'abella':()=>buzz(.9,280,.07),
+ 'papallona':()=>{for(let i=0;i<4;i++)setTimeout(()=>hiss(.08,.04,1500),i*150);},
+ 'formiga':()=>{for(let i=0;i<8;i++)setTimeout(()=>noise(.006,.07,6000),i*45);},
+ 'gripau comú':()=>{for(let i=0;i<4;i++)setTimeout(()=>croacSnd(.72,.2),i*230);},
+ 'sargantana':()=>hiss(.25,.08,2200),
+ 'llangardaix ocel·lat':()=>{hiss(.35,.1,1800);setTimeout(()=>hiss(.2,.07,2400),400);},
+ 'eriçó fosc':()=>{for(let i=0;i<4;i++)setTimeout(()=>noise(.06,.09,1200),i*140);},
+ 'gaig blau':()=>{sweep(2200,1300,.22,'sawtooth',.07);sweep(2200,1300,.22,'sawtooth',.06,.3);},
+ 'aneguet':()=>{for(let i=0;i<3;i++)sweep(3000,3700,.08,'sine',.09,i*.16);},
+ 'vaca':()=>{sweep(150,190,.4,'sawtooth',.08);sweep(190,120,.8,'sawtooth',.08,.4);},
+ 'anyell':()=>{for(let i=0;i<6;i++)sweep(520,470,.1,'sawtooth',.06,i*.1);},
  'ànec':()=>{[0,.22,.44].forEach(d=>{sweep(420,300,.16,'sawtooth',.09,d);});},
  'tortuga':()=>hiss(.5,.08,1800),
  'larva de libèl·lula':()=>{for(let i=0;i<6;i++)setTimeout(()=>noise(.012,.18,4000),i*70);},
@@ -1236,7 +1281,7 @@ function renderQuadern(){
 let animBig=null;function stopBig(){if(animBig){clearInterval(animBig);animBig=null;}}
 function detail(key,found,title,lvl,body){stopAnim();stopBig();const im=found&&thumb(key);
  $('#qdBody').innerHTML=`<div class="qd"><div class="pic">${im?`<img id="qdImg" src="${im}">`:'?'}</div><div><h2>${title}</h2><div class="lvl">${lvl}</div>${body}</div></div>`;
- $('#qDetail').classList.remove('hidden');if(im){const f=JOURNAL_PHOTOS[key]?[im]:frames(key),img=$('#qdImg');let i=0;if(f?.length>1)animBig=setInterval(()=>{i=(i+1)%f.length;img.src=f[i];},70);const pic=img.parentElement;pic.onmouseenter=()=>animalSound(key);pic.style.cursor='pointer';pic.onclick=()=>animalSound(key);pic.title='Toca per sentir l’animal';}}
+ $('#qDetail').classList.remove('hidden');if(im){const f=JOURNAL_PHOTOS[key]?[im]:frames(key),img=$('#qdImg');let i=0;if(f?.length>1)animBig=setInterval(()=>{i=(i+1)%f.length;img.src=f[i];},70);const pic=img.parentElement;animalSound(key);pic.onmouseenter=()=>animalSound(key);pic.style.cursor='pointer';pic.onclick=()=>animalSound(key);pic.title='Toca per sentir l’animal';}}
 function showFauna(n){const found=G.fauna.has(n);detail(n,found,found?n[0].toUpperCase()+n.slice(1):'Animal per descobrir','Animal del camí',found?`<ul>${(FAUNA_FACTS[n]||[]).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="hint">Acosta’t a l’aigua, la riba o els camps del capítol on viu.</div>`);}
 function showSecret(n,t){
  const found=G.found.has(n),locations=SECRET_CHAPTERS[n];
