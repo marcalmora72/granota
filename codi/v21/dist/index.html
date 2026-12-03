@@ -316,10 +316,10 @@ const [FROG_TPL,TAD_TPL,FISH_TPL]=await Promise.all(['granota','capgros','peix']
 let ALL_READY=false;
 const allModels=(async()=>{for(const n of ALL_MODELS)await loadModel(n).catch(e=>console.warn('Model no carregat:',n,e));ALL_READY=true;})();
 function makeFish(){
- const fish=FISH_TPL.scene.clone(true),parts=[];
- fish.traverse(o=>{if(!o.isMesh)return;o.geometry=o.geometry.clone();const attr=o.geometry.attributes.position;parts.push({attr,rest:attr.array.slice()});});
- fish.userData.anim=t=>{for(const{attr,rest}of parts){for(let i=0;i<attr.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],tail=clamp((-x-.18)/.42,0,1),fin=clamp((Math.abs(z)-.12)/.18,0,1);attr.array[j]=x;attr.array[j+1]=y+Math.sin(t*8+x*5)*.045*fin;attr.array[j+2]=z+Math.sin(t*7+x*8)*(.11*tail+.035*fin);}attr.needsUpdate=true;}};
- return fish;
+ // El GLB «peix» eren dos peixos encreuats; fem servir el peix de paper fet per codi, girat cap a +X.
+ const g=new THREE.Group(),f=fish({L:.95,c:'#8a9a7a',cb:'#e6e0c8',cf:'#6e7e5e',stripe:'#55654a'});f.rotation.y=Math.PI/2;g.add(f);
+ const tail=f.userData.tail;g.userData.anim=t=>{tail.rotation.y=Math.sin(t*7)*.35;f.rotation.z=Math.sin(t*3.5)*.04;};
+ return g;
 }
 const FROG_S=.72,FROGS=[],TADS=[],_mats={};
 function tintMat(tpl,base,col){const k=tpl===FROG_TPL?'f':'t',key=k+LITE+col;if(_mats[key])return _mats[key];let src=null;tpl.scene.traverse(o=>{if(o.isMesh)src=o.material;});
