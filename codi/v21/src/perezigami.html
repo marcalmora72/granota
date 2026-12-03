@@ -1853,7 +1853,7 @@ function buildRibaFauna(){
 
 function updateRibaFauna(player){
  for(const a of R4.underwater){
-  let x,z,yaw,pitch=0;
+  let x,y,z,yaw,pitch=0;
   if(a.name==='tortuga'){const phase=G.t*.22;x=RW.cx+Math.cos(phase)*8.5;z=RW.cz+Math.sin(phase)*6.5;y=-1.05+Math.sin(phase*2.15)*.72;yaw=Math.atan2(-Math.sin(phase)*8.5,Math.cos(phase)*6.5);pitch=-Math.cos(phase*2.15)*.12;}
   else{const angle=G.t*.65+a.x;x=a.x+Math.cos(angle)*a.r;z=a.z+Math.sin(angle)*a.r;y=a.name==='larva de libèl·lula'?ribaBasinFloor(x,z)+.08:a.y+Math.sin(angle*2)*.08;yaw=a.name==='peix'?Math.atan2(-Math.cos(angle),-Math.sin(angle)):Math.atan2(-Math.sin(angle),Math.cos(angle));}
   a.model.position.set(x,y,z);a.model.rotation.set(pitch,yaw,0);a.model.userData.anim?.(G.t);

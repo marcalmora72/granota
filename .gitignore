@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+codi/v21/tools/test_deps/
+codi/v21/build/
