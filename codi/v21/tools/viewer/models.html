@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perezigami · models nous</title>
+<style>
+:root{--ink:#5b3b22;--paper:#efe3c6;--green:#4f6e2a}
+*{box-sizing:border-box}
+body{margin:0;background:#efe3c8;font-family:Georgia,'Alegreya',serif;color:var(--ink)}
+header{padding:22px 28px 8px}
+h1{margin:0;font-size:30px;color:var(--green);letter-spacing:1px}
+header p{margin:6px 0 0;max-width:760px;line-height:1.45}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 28px}
+.bar button{font:inherit;font-weight:700;color:var(--ink);background:#e2d0aa;border:1.5px solid #a98458;border-radius:4px;padding:5px 12px;cursor:pointer}
+.bar button.on{background:#6f9a45;color:#fff;border-color:#4f6e2a}
+h2{margin:18px 28px 6px;font-size:20px;color:#8a5a33}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:0 28px 10px}
+.card{background:#f6eedb;border:1.5px solid #c8b18a;border-radius:6px;padding:8px;cursor:pointer;box-shadow:2px 3px 6px rgba(70,45,20,.18)}
+.card:hover{border-color:#6f9a45}
+.card img{width:100%;aspect-ratio:1;display:block;background:radial-gradient(circle at 50% 40%,#fbf6ea,#eadcbc)}
+.card b{display:block;margin-top:6px;font-size:15px}
+.card span{font-size:12.5px;color:#7a5536}
+#big{position:fixed;inset:0;background:rgba(60,40,20,.55);display:none;align-items:center;justify-content:center;z-index:5}
+#big .box{background:#f6eedb;border-radius:8px;padding:14px;width:min(860px,94vw)}
+#big canvas{width:100%;height:min(62vh,560px);display:block;border-radius:6px;background:radial-gradient(circle at 50% 40%,#fbf6ea,#e4d3ae)}
+#big .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:12px}
+#big h3{margin:0;color:var(--green)}
+#close{font:inherit;font-weight:700;background:#e2d0aa;border:1.5px solid #a98458;border-radius:4px;padding:5px 14px;cursor:pointer;color:var(--ink)}
+#status{padding:0 28px 30px;font-size:13px;color:#8a6a4a}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+ <h1>Perezigami · models nous</h1>
+ <p>Figures de paper per al joc: cares planes, plecs visibles i colors de la paleta. Toca una figura per girar-la i veure-la de prop. Cada model és un fitxer GLB en dues versions: ordinador (HD) i mòbil (lleuger).</p>
+</header>
+<div class="bar"><button data-q="hd" class="on">Ordinador (HD)</button><button data-q="mobil">Mòbil (lleuger)</button></div>
+<div id="groups"></div>
+<div id="status">Carregant…</div>
+<div id="big"><div class="box"><canvas id="bc"></canvas><div class="row"><div><h3 id="bt"></h3><span id="bd"></span></div><button id="close">Tanca</button></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const GROUPS=[
+ ['Fauna, persones i màquines',[['pit_roig','Pit-roig','0,85 G · ocell del bosc'],['vaca','Vaca','camps (cap. 7)'],['anyell','Anyell','camps (cap. 7)'],['pages','Pagès','amb barret i aixada'],['tractor','Tractor','camins dels camps (cap. 7)']]],
+ ['Plantes',[['boga','Boga','vora de les basses'],['jonc','Joncs','Juncus sp.'],['canyis','Canyís','amb plomall'],['nenufar','Nenúfar','fulla flotant i flor'],['vegetacio_submergida','Vegetació submergida','potamogetó, elodea'],['salze','Salze','branques que pengen'],['pollancre','Pollancre','Populus nigra'],['alber','Àlber','tronc blanquinós'],['pi_blanc','Pi blanc','capçada plana'],['rosella','Rosella','fitxa «Paparola»'],['orquidia_piramidal','Orquídia piramidal','fitxa «caputxina»'],['espiga','Espiga de cereal','blat'],['lliri_groc','Lliri groc','Iris pseudacorus'],['espigol','Espígol','mata florida'],['gespa','Gespa','tires plegades']]],
+ ['Escenaris i objectes',[['masia','Masia','teulada a dues aigües'],['pou','Pou','amb corriola'],['moli_vent','Molí de vent','blau i groc · aspes giratòries'],['tanca','Tanca de fusta','la granota hi passa per sota'],['roca','Roca','cara de dalt més clara'],['roca_molsa','Roca amb molsa',''],['llosa','Llosa','pas de pedra'],['tronc_caigut','Tronc caigut','amb molsa'],['cami','Camí de terra','amb roderes'],['marge','Marge','estrats de terra'],['muntanya_fons','Muntanyes de fons','per a tots els escenaris'],['bassa','Bassa (diorama)','aigua de triangles de paper']]]
+];
+let Q='hd';
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const cache={};
+const b64buf=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;
+const load=n=>cache[Q+n]??=import(`./models/${Q}/${n}.js`).then(m=>new Promise((ok,ko)=>loader.parse(b64buf(m.default),'',ok,ko)));
+function stage(){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff3da,0x8c7b58,1.6));const d=new THREE.DirectionalLight(0xffe1b0,2.4);d.position.set(4,8,6);sc.add(d);sc.add(new THREE.AmbientLight(0xffedcf,.6));return sc;}
+function frame(obj,cam,k=1){const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()).length();obj.position.sub(c);const d=k*(s/2)/Math.sin(THREE.MathUtils.degToRad(cam.fov/2))*.92;cam.near=s/100;cam.far=s*10;cam.position.set(.55,.32,.77).normalize().multiplyScalar(d);cam.lookAt(0,0,0);cam.updateProjectionMatrix();return s;}
+const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(360,360);tr.outputColorSpace=THREE.SRGBColorSpace;
+async function thumb(n){const g=await load(n),sc=stage(),o=g.scene.clone(true),piv=new THREE.Group();piv.add(o);sc.add(piv);const cam=new THREE.PerspectiveCamera(30,1,.1,100);frame(o,cam);tr.setClearColor(0,0);tr.render(sc,cam);return tr.domElement.toDataURL('image/png');}
+async function render(){
+ const root=document.getElementById('groups');root.innerHTML='';let tris=0,count=0;
+ for(const [title,items] of GROUPS){const h=document.createElement('h2');h.textContent=title;root.appendChild(h);const grid=document.createElement('div');grid.className='grid';root.appendChild(grid);
+  for(const [key,name,desc] of items){const c=document.createElement('div');c.className='card';c.innerHTML=`<img alt="${name}"><b>${name}</b><span>${desc}</span>`;grid.appendChild(c);
+   try{c.querySelector('img').src=await thumb(key);const g=await load(key);g.scene.traverse(o=>{if(o.isMesh)tris+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;});count++;}catch(e){c.querySelector('span').textContent='No s\'ha pogut carregar';console.error(key,e);}
+   c.onclick=()=>open(key,name,desc);}}
+ document.getElementById('status').textContent=`${count} models · ${Math.round(tris)} triangles en total (${Q==='hd'?'ordinador':'mòbil'})`;
+}
+const big=document.getElementById('big'),bc=document.getElementById('bc');let br=null,bs=null,bcam=null,ctl=null,raf=0;
+async function open(key,name,desc){big.style.display='flex';document.getElementById('bt').textContent=name;document.getElementById('bd').textContent=desc;
+ if(!br){br=new THREE.WebGLRenderer({canvas:bc,antialias:true,alpha:true});br.outputColorSpace=THREE.SRGBColorSpace;}
+ const w=bc.clientWidth,h=bc.clientHeight;br.setPixelRatio(Math.min(2,devicePixelRatio));br.setSize(w,h,false);
+ bs=stage();bcam=new THREE.PerspectiveCamera(32,w/h,.1,100);const g=await load(key),o=g.scene.clone(true);bs.add(o);frame(o,bcam,.9);
+ ctl?.dispose();ctl=new OrbitControls(bcam,bc);ctl.autoRotate=true;ctl.autoRotateSpeed=1.6;ctl.enableDamping=true;
+ cancelAnimationFrame(raf);const loop=()=>{raf=requestAnimationFrame(loop);ctl.update();br.render(bs,bcam);};loop();}
+document.getElementById('close').onclick=()=>{big.style.display='none';cancelAnimationFrame(raf);};
+big.onclick=e=>{if(e.target===big)document.getElementById('close').click();};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));Q=b.dataset.q;document.getElementById('status').textContent='Carregant…';render();});
+render();
+</script>
+</body>
+</html>
