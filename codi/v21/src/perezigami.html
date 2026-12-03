@@ -309,8 +309,8 @@ const EXTRA_MODELS={},_modelP={};
 /* Cada model es publica com a mòdul JS (el GLB en base64), perquè l'allotjament dels artifacts no serveix fitxers .glb. Els genera tools/build.py. */
 const b64buf=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;
 function loadModel(name){return _modelP[name]??=import('./'+MODEL_DIR+name+'.js').then(m=>new Promise((ok,ko)=>_gltf.parse(b64buf(m.default),'',ok,ko))).then(t=>EXTRA_MODELS[name]=t);}
-const CHAPTER_MODELS={1:['larva','posta'],2:['tortuga','larva'],3:['anec','blauet','larva'],4:['cargol','anec','blauet','aranya','camaleo'],5:['blauet','conill'],6:[],7:['vaca','anyell','tractor','masia','pages','pou'],8:['anec']};
-const ALL_MODELS=['larva','posta','tortuga','anec','blauet','cargol','aranya','camaleo','conill','capgros_potes','vaca','anyell','tractor','masia','pages','pou'];
+const CHAPTER_MODELS={1:['larva','posta'],2:['tortuga','larva'],3:['anec','blauet','larva'],4:['cargol','anec','blauet','aranya','camaleo','erico'],5:['blauet','conill','esquirol','llangardaix','erico','corb'],6:[],7:['vaca','anyell','tractor','masia','pages','pou','gos','gat','guineu','corb'],8:['anec']};
+const ALL_MODELS=['larva','posta','tortuga','anec','blauet','cargol','aranya','camaleo','conill','capgros_potes','vaca','anyell','tractor','masia','pages','pou','erico','esquirol','llangardaix','corb','gos','gat','guineu'];
 const ensureModels=list=>Promise.all(list.map(loadModel));
 const [FROG_TPL,TAD_TPL,FISH_TPL]=await Promise.all(['granota','capgros','peix'].map(loadModel));
 let ALL_READY=false;
@@ -327,7 +327,7 @@ function tintMat(tpl,base,col){const k=tpl===FROG_TPL?'f':'t',key=k+LITE+col;if(
  return _mats[key]=new (LITE?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)(Object.assign({map:src.map,color:t,flatShading:true},LITE?{}:{roughness:.95,metalness:0}));}
 function skinned(tpl,base,col){const m=SkeletonUtils.clone(tpl.scene),bones={};
  m.traverse(o=>{if(o.isMesh){o.material=tintMat(tpl,base,col);o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}if(o.isBone)bones[o.name]=o;});return{m,bones};}
-function makeImported(name,size=1.35,motion=''){const tpl=EXTRA_MODELS[name];if(!tpl){const g=new THREE.Group(),head=new THREE.Object3D(),hd=new THREE.Object3D();g.add(head,hd);g.userData={head,hd,wings:[],anim:()=>{}};loadModel(name).then(()=>{const r=makeImported(name,size,motion);const m=r.children[0];r.remove(m);g.add(m);g.userData.anim=r.userData.anim;}).catch(e=>console.warn('Model no carregat:',name,e));return g;}const model=SkeletonUtils.clone(tpl.scene),moving=[];model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(motion){o.geometry=o.geometry.clone();const attr=o.geometry.attributes.position;moving.push({attr,rest:attr.array.slice(),mode:motion});}});const box=new THREE.Box3().setFromObject(model),dim=box.getSize(new THREE.Vector3()),maxDim=Math.max(dim.x,dim.y,dim.z)||1,scale=size/maxDim,center=box.getCenter(new THREE.Vector3());model.scale.setScalar(scale);model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);const g=new THREE.Group();g.add(model);const head=new THREE.Object3D(),hd=new THREE.Object3D();g.add(head,hd);g.userData={head,hd,wings:[],anim:t=>{model.rotation.y=Math.sin(t*.8)*.035;for(const part of moving){const{attr,rest,mode}=part;for(let i=0;i<attr.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],side=x<0?-1:1;let w=0,phase=0,dx=0,dy=0,dz=0;if(mode==='duck'){w=clamp((-.28-y)/.18,0,1)*clamp((Math.abs(x)-.10)/.12,0,1);phase=t*9+(side<0?0:Math.PI);dx=side*Math.sin(phase)*.025*w;dy=Math.max(0,Math.sin(phase))*.045*w;dz=Math.cos(phase)*.065*w;}else if(mode==='larva'){w=clamp((Math.abs(x)-.10)/.14,0,1)*clamp((.02-y)/.12,0,1);const pair=Math.floor((z+.5)*6);phase=t*10+pair*Math.PI+(side<0?0:Math.PI);dx=side*Math.sin(phase)*.035*w;dy=Math.max(0,Math.cos(phase))*.03*w;dz=Math.cos(phase)*.025*w;}else if(mode==='turtle'){const leg=clamp((Math.abs(x)-.17)/.13,0,1)*clamp((.5-y)/.35,0,1)*clamp((Math.abs(z)-.08)/.12,0,1),tail=clamp((-z-.28)/.18,0,1);phase=t*6+(z<0?Math.PI:0)+(x<0?0:Math.PI);dx=side*Math.sin(phase)*.075*leg+Math.sin(t*5)*.07*tail;dy=Math.max(0,Math.cos(phase))*.045*leg;dz=Math.cos(phase)*.035*leg;}attr.array[j]=x+dx;attr.array[j+1]=y+dy;attr.array[j+2]=z+dz;}attr.needsUpdate=true;}}};return g;}
+function makeImported(name,size=1.35,motion=''){const tpl=EXTRA_MODELS[name];if(!tpl){const g=new THREE.Group(),head=new THREE.Object3D(),hd=new THREE.Object3D();g.add(head,hd);g.userData={head,hd,wings:[],anim:()=>{}};loadModel(name).then(()=>{const r=makeImported(name,size,motion);const m=r.children[0];r.remove(m);g.add(m);Object.assign(g.userData,r.userData);}).catch(e=>console.warn('Model no carregat:',name,e));return g;}const model=SkeletonUtils.clone(tpl.scene),moving=[];model.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(motion){o.geometry=o.geometry.clone();const attr=o.geometry.attributes.position;moving.push({attr,rest:attr.array.slice(),mode:motion});}});const box=new THREE.Box3().setFromObject(model),dim=box.getSize(new THREE.Vector3()),maxDim=Math.max(dim.x,dim.y,dim.z)||1,scale=size/maxDim,center=box.getCenter(new THREE.Vector3());model.scale.setScalar(scale);model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);const g=new THREE.Group();g.add(model);let head=new THREE.Object3D();const hd=new THREE.Object3D();g.add(head,hd);const gw=[],gl=[];let gt=null;model.traverse(o=>{const n=o.name||'';if(/^ala\.?[LR]$/.test(n))gw.push(o);else if(/^pota\.?[A-Z]+$/.test(n))gl.push(o);else if(n==='cua')gt=o;else if(n==='cap')head=o;});g.userData={head,hd,wings:gw,glb:true,anim:t=>{model.rotation.y=Math.sin(t*.8)*.035;for(const part of moving){const{attr,rest,mode}=part;for(let i=0;i<attr.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],side=x<0?-1:1;let w=0,phase=0,dx=0,dy=0,dz=0;if(mode==='duck'){w=clamp((-.28-y)/.18,0,1)*clamp((Math.abs(x)-.10)/.12,0,1);phase=t*9+(side<0?0:Math.PI);dx=side*Math.sin(phase)*.025*w;dy=Math.max(0,Math.sin(phase))*.045*w;dz=Math.cos(phase)*.065*w;}else if(mode==='larva'){w=clamp((Math.abs(x)-.10)/.14,0,1)*clamp((.02-y)/.12,0,1);const pair=Math.floor((z+.5)*6);phase=t*10+pair*Math.PI+(side<0?0:Math.PI);dx=side*Math.sin(phase)*.035*w;dy=Math.max(0,Math.cos(phase))*.03*w;dz=Math.cos(phase)*.025*w;}else if(mode==='turtle'){const leg=clamp((Math.abs(x)-.17)/.13,0,1)*clamp((.5-y)/.35,0,1)*clamp((Math.abs(z)-.08)/.12,0,1),tail=clamp((-z-.28)/.18,0,1);phase=t*6+(z<0?Math.PI:0)+(x<0?0:Math.PI);dx=side*Math.sin(phase)*.075*leg+Math.sin(t*5)*.07*tail;dy=Math.max(0,Math.cos(phase))*.045*leg;dz=Math.cos(phase)*.035*leg;}attr.array[j]=x+dx;attr.array[j+1]=y+dy;attr.array[j+2]=z+dz;}attr.needsUpdate=true;}}};if(gl.length)g.userData.legs=gl;if(gt)g.userData.tail=gt;return g;}
 function makeFrog(col='#7da64e',dark='#56803a'){
  const g=new THREE.Group(),{m,bones}=skinned(FROG_TPL,'#7da64e',col);m.scale.setScalar(FROG_S);g.add(m);
  const throat=new THREE.Object3D();throat.scale.setScalar(.25);g.add(throat);
@@ -914,17 +914,17 @@ vacaPaper:()=>quad({L:4.2,W:2,BH:2,H:1.6,c:'#efe6d6',ch:'#efe6d6',snout:'#e8b4a4
 anyell:()=>makeImported('anyell',2.8),
 anyellPaper:()=>quad({L:2.2,W:1.5,BH:1.3,H:.9,c:'#efe4cc',ch:'#e9dcc2',ears:'floppy',ec:'#e2cfb0',lc:'#7a5a40',lw:.11,tail:'puff',tailL:.6,hy:.5,extra:(g,d)=>{const r=mulberry(3);for(let i=0;i<14;i++){g.add(EL([(r()-.5)*d.W*.9,d.by+(r()-.2)*d.BH*.5,(r()-.5)*d.L*.85],[.3,.24,.3],r()>.5?'#f4ebd6':'#e8dcc0',5,false));}d.head.add(EL([0,d.hl*.35,-d.hl*.05],[d.hl*.4,d.hl*.25,d.hl*.35],'#f4ebd6',5,false));}}),
 porc:()=>quad({L:2.6,W:1.6,BH:1.5,H:.7,c:'#eaa9a2',snout:'#e08f8a',nose:'#c46f6c',ears:'up',ec:'#e28f8a',tail:'curl',tailL:.8,hoof:'#c46f6c',hy:.1}),
-gos:()=>quad({L:2.2,W:.9,BH:.9,H:.9,c:'#d8a868',cb:'#f2e2c2',ch:'#d8a868',snout:'#f2e2c2',nose:'#2a2018',ears:'floppy',ec:'#a8703a',tail:'thin',tailL:.9,hy:.7,paw:'#f2e2c2'}),
-gat:()=>quad({L:1.7,W:.7,BH:.75,H:.65,c:'#8f8a84',cb:'#d6d0c6',ch:'#9a958e',snout:'#d6d0c6',nose:'#d49a90',ears:'up',einner:'#d49a90',tail:'thin',tailL:1.3,hy:.6,eyeRing:'#c8c040',extra:(g,d)=>{for(let i=0;i<4;i++)g.add(EL([0,d.by+d.BH*.42,d.L*(.3-i*.2)],[d.W*.52,.04,.07],'#5a5650',4,false));}}),
-guineu:()=>quad({L:2.4,W:.85,BH:.85,H:.85,c:'#d8652a',cb:'#f2e6d2',ch:'#d8652a',snout:'#f2e6d2',nose:'#2a2018',ears:'up',einner:'#3a2a20',lc:'#3a2a20',tail:'bushy',tailL:1.6,ttip:'#f2e6d2',hy:.6}),
-conill:()=>quad({L:1.4,W:.75,BH:.85,H:.45,c:'#9a8a78',cb:'#ddd2c0',ears:'long',einner:'#d6a898',tail:'puff',tc:'#f2ece0',tailL:.6,hy:.75}),
+gos:()=>makeImported('gos',2.6),
+gat:()=>makeImported('gat',2.1),
+guineu:()=>makeImported('guineu',3.2),
+conill:()=>makeImported('conill',1.5),
 ratoli:()=>quad({L:.75,W:.4,BH:.38,H:.18,c:'#9a948c',cb:'#d8d2c8',ears:'round',einner:'#e0a8a0',nose:'#e0a8a0',tail:'thin',tailL:1.1,tc:'#d8a8a0',hy:.35}),
-erico:()=>quad({L:1.4,W:.95,BH:.75,H:.25,c:'#6a4a32',ch:'#c8a070',snout:'#c8a070',nose:'#2a2018',ears:'round',tail:'none',hy:-.1,extra:(g,d)=>{const r=mulberry(11);for(let i=0;i<46;i++){const a=r()*Math.PI,b=(r()-.5)*Math.PI*.9;const n=P3(Math.cos(a)*Math.cos(b),Math.sin(a)*.9+.15,Math.sin(b)*1.2).normalize();const sp=mesh(new THREE.ConeGeometry(.07,.42,3),M(r()>.5?'#5a3a24':'#7a5a3a'),n.x*d.W*.48,d.by+n.y*d.BH*.48,n.z*d.L*.45-.05);sp.quaternion.setFromUnitVectors(P3(0,1,0),P3(n.x,n.y+.2,n.z-.5).normalize());sp.castShadow=false;g.add(sp);}}}),
-esquirol:()=>quad({L:1.1,W:.65,BH:.95,H:.3,c:'#b8693e',cb:'#ebdfc6',ch:'#b8693e',ears:'up',tuft:'#9a4f2a',tail:'sail',tc:'#c4774a',tailL:1.3,hy:.85,lc:'#a85a32',extra:(g,d)=>{g.rotation.x=0;}}),
+erico:()=>makeImported('erico',1.5),
+esquirol:()=>makeImported('esquirol',1.6),
 pardal:()=>bird({s:.75,c:'#9a6a42',cb:'#d8ccb4',ch:'#8a8478',cheek:'#ece4d2',throat:'#3a3028',cw:'#8a5a36',wbar:'#e8dcc4',beak:'#4a3a2a',legs:'#c89a70'}),
 ocell:()=>bird({s:.75,c:'#e8b840',cb:'#f2d470',cw:'#c89a30',wtip:'#8a6a24',beak:'#d88a30',legs:'#c8905a'}),
 colom:()=>bird({s:1.05,c:'#8f8d98',ch:'#7d7a88',cb:'#a8a6b0',throat:'#7a5a8a',cw:'#9a98a4',wbar:'#3a3a44',wtip:'#4a4a54',beak:'#3a3436',legs:'#c86a6a',eyeRing:'#e8a040'}),
-corb:()=>bird({s:1.2,c:'#2a2a2e',cw:'#26262a',beak:'#1e1e22',beakL:.36,legs:'#2a2a2a'}),
+corb:()=>makeImported('corb',1.5),
 oreneta:()=>bird({s:.75,c:'#2a3a6a',cb:'#f2ece0',throat:'#b8442a',cw:'#24305a',fork:true,tailL:.85,wingL:1.3,beak:'#2a2a2a',beakL:.14,legs:'#3a3030',legH:.15}),
 gaig:()=>bird({s:.95,c:'#2a7ab8',cb:'#e88a3a',ch:'#2f72a8',cheek:'#e88a3a',throat:'#f2ece0',cw:'#2a6098',wtip:'#1e4a78',beak:'#2a2a2a',beakL:.42,legs:'#c86a3a',tailL:.35}),
 lloro:()=>bird({s:1,c:'#d83a2a',cb:'#e8c040',ch:'#d83a2a',face:'#f2ece0',cw:'#3a9a4a',wtip:'#2a6ab8',ct:'#3a9a4a',tailL:.9,beak:'#2a2a2a',beakDown:.6,beakL:.2,beakW:1.6,legs:'#7a7a7a'}),
@@ -944,7 +944,7 @@ escarabat:()=>insect({s:.6,c:'#2a3448',seg:[[.18,.12,.12,'#2a3448'],[.26,.13,.16
 sabater:()=>insect({s:.45,c:'#6a5034',seg:[[.08,.07,.12,'#5a4228'],[.09,.08,.3,'#6a5034'],[.07,.06,.35,'#5a4228']],legL:2.4,knee:1.8,legSpread:1.6,lc:'#5a4228',antL:.8}),
 larva:()=>insect({s:.55,c:'#a07a48',seg:[[.12,.1,.12,'#8a6a3a'],[.12,.1,.18,'#a07a48'],[.11,.09,.6,'#b08a58']],legL:.7,lc:'#8a6a3a',tailFins:'#c8a070',antL:.7,stripes:'#7a5a32'}),
 sargantana:()=>reptile({L:1.1,c:'#a08a50',ch:'#8a7a44',stripe:'#e2d6a8',belly:'#d8c890',lc:'#8a7a44',w:.08}),
-llangardaix:()=>reptile({L:2,c:'#7da23a',ch:'#6a9030',spots:'#2f78c4',nspots:16,belly:'#e8d880',lc:'#6a9030',w:.1}),
+llangardaix:()=>makeImported('llangardaix',2.2),
 trito:()=>reptile({L:.9,c:'#b8783a',ch:'#a86a32',spots:'#4a2e18',nspots:10,belly:'#e88a3a',lc:'#a86a32',w:.1,bodyL:1.25}),
 gripau:()=>{const f=makeFrog('#b8783e','#8a5a2e');const r=mulberry(5);
  // berrugues enganxades a l'esquena: es llança un raig de dalt a baix i es posen on toca el cos
@@ -955,7 +955,7 @@ gripau:()=>{const f=makeFrog('#b8783e','#8a5a2e');const r=mulberry(5);
  f.scale.setScalar(.9);return f;},
 peixet:()=>fish({L:.75,c:'#6f9ab8',cb:'#eae6d6',cf:'#5a88a8',stripe:'#3a6a8a'}),
 peixIntro:()=>fish({L:1.6,c:'#7d8a6a',cb:'#d8d4b8',cf:'#6a7658',stripe:'#5a6648'}),
-blauet:()=>bird({s:.8,c:'#2a7ab8',cb:'#e0782a',ch:'#2a6aa8',cheek:'#e0782a',throat:'#f2ece0',cw:'#2a6098',wbar:'#5ac0d8',beak:'#2a2a2a',beakL:.5,legs:'#e05a3a',tailL:.25,legH:.15})
+blauet:()=>makeImported('blauet',1.1)
 };
 
 const buildGuideDuckling=GUIDE_ANIMALS.aneguet;
@@ -1045,8 +1045,8 @@ function animateGuideActors(dt,player){
   else if(a.behavior==='graze'){m.position.y=a.home.y+Math.sin(t*1.3)*.035;}
   if(u.tail)u.tail.rotation.y=Math.sin(t*2.7)*.4;
   if(u.segs)u.segs.forEach((s,i)=>s.rotation.y=Math.sin(t*2-i*.45)*.13);
-  if(u.wings)u.wings.forEach((w,i)=>{w.rotation.x=Math.sin(t*(a.behavior==='fly'?12:7)+i)*.42;w.rotation.z=Math.sin(t*6+i)*.12;});
-  if(u.legs)u.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*5+i*Math.PI)*.22);
+  if(u.wings)u.wings.forEach((w,i)=>{if(u.glb){const sd=(w.name||'').endsWith('L')?1:-1;w.rotation.z=sd*Math.sin(t*(a.behavior==='fly'?12:5))*(a.behavior==='fly'?.6:.12);}else{w.rotation.x=Math.sin(t*(a.behavior==='fly'?12:7)+i)*.42;w.rotation.z=Math.sin(t*6+i)*.12;}});
+  if(u.legs&&(a.behavior==='walk'||!u.glb))u.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*5+i*Math.PI)*.22);
   if(u.head)u.head.rotation.y=Math.sin(t*1.4)*.08;
   if(a.key==='gripau'&&a.behavior==='idle')hopGuideToad(a,dt,player);
   if(player){
