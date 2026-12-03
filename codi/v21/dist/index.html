@@ -47,7 +47,7 @@ canvas{display:block}
 #map{width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 7px #c9a77a,0 0 0 9px #a98458,inset 0 0 12px rgba(0,0,0,.2);background:#eadcbc}
 .mis{font-family:'Alegreya SC';font-weight:800;font-size:21px;color:#6b2f17;margin-top:10px}
 #mission{font-size:18px;font-weight:700;line-height:1.15}
-#counter{white-space:nowrap;margin:0 auto 12px;padding:5px 6px;border-top:1.5px dashed #b39466;border-bottom:1.5px dashed #b39466;font-family:'Alegreya SC';font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center;justify-content:center}
+#counter{white-space:nowrap;max-width:100%;box-sizing:border-box;overflow:hidden;margin:0 auto 12px;padding:5px 6px;border-top:1.5px dashed #b39466;border-bottom:1.5px dashed #b39466;font-family:'Alegreya SC';font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center;justify-content:center}
 #counter svg{width:34px;height:28px}
 #mapCard.counter-lines #countTxt,#mapCard.counter-lines #miniCount{white-space:pre;line-height:1.2}
 #mapCard.counter-lines #countTxt{font-size:16px}
@@ -309,8 +309,8 @@ const EXTRA_MODELS={},_modelP={};
 /* Cada model es publica com a mòdul JS (el GLB en base64), perquè l'allotjament dels artifacts no serveix fitxers .glb. Els genera tools/build.py. */
 const b64buf=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;
 function loadModel(name){return _modelP[name]??=import('./'+MODEL_DIR+name+'.js').then(m=>new Promise((ok,ko)=>_gltf.parse(b64buf(m.default),'',ok,ko))).then(t=>EXTRA_MODELS[name]=t);}
-const CHAPTER_MODELS={1:['larva','posta'],2:['tortuga','larva'],3:['anec','blauet','larva'],4:['cargol','anec','blauet','aranya','camaleo'],5:['blauet','conill'],6:[],7:['vaca','anyell','tractor'],8:['anec']};
-const ALL_MODELS=['larva','posta','tortuga','anec','blauet','cargol','aranya','camaleo','conill','capgros_potes','vaca','anyell','tractor'];
+const CHAPTER_MODELS={1:['larva','posta'],2:['tortuga','larva'],3:['anec','blauet','larva'],4:['cargol','anec','blauet','aranya','camaleo'],5:['blauet','conill'],6:[],7:['vaca','anyell','tractor','masia','pages','pou'],8:['anec']};
+const ALL_MODELS=['larva','posta','tortuga','anec','blauet','cargol','aranya','camaleo','conill','capgros_potes','vaca','anyell','tractor','masia','pages','pou'];
 const ensureModels=list=>Promise.all(list.map(loadModel));
 const [FROG_TPL,TAD_TPL,FISH_TPL]=await Promise.all(['granota','capgros','peix'].map(loadModel));
 let ALL_READY=false;
@@ -695,6 +695,9 @@ function setCounter(txt,icon){
  $('#countTxt').textContent=txt;
  $('#countIcon').innerHTML=icon;
  $('#mapCard').classList.toggle('counter-lines',txt.includes('\n'));
+ // si el text no cap dins el marc, es fa més petit fins que hi càpiga
+ const el=$('#countTxt'),box=$('#counter');el.style.fontSize='';
+ requestAnimationFrame(()=>{let fs=parseFloat(getComputedStyle(el).fontSize)||16;while(box.scrollWidth>box.clientWidth+1&&fs>9){fs-=1;el.style.fontSize=fs+'px';}});
 }
 function showLoading(on){let e=document.getElementById('loadingNote');if(!e){e=document.createElement('div');e.id='loadingNote';e.className='paper';e.textContent='Carregant les figures de paper…';e.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;font-family:Alegreya SC,serif;font-weight:800;font-size:20px;z-index:99';document.body.appendChild(e);}e.style.display=on?'block':'none';}
 let toastT=0;function toast(msg,d=3){const e=$('#toast');e.textContent=msg;e.classList.add('show');toastT=G.t+d;}
@@ -1092,7 +1095,7 @@ function spawnChapterFauna(ch){
  if(ch===7){
   for(const [i,x,z] of [[0,-37,-54],[1,-44,-61],[2,-34,-68]])addGuideActor('vaca','vaca',x,z,field7H(x,z),'graze',.75,null,7);
   for(const [i,x,z] of [[0,-46,-15],[1,-41,-9],[2,-36,-13],[3,-48,-22]])addGuideActor('anyell','anyell',x,z,field7H(x,z),'graze',.85,null,6);
-  const secrets=[['gos','gos',-21,-22],['gat','gat',-24,-32],['porc','porc',-16,-36],['pollastre','pollastre',-14,-20],['gall dindi','gallDindi',-36,-38],['ratolí','ratoli',8,-100],['corb','corb',-6,-56],['guineu','guineu',4,-140]];
+  const secrets=[['gos','gos',-31,-25],['gat','gat',-37,-55],['porc','porc',-16,-36],['pollastre','pollastre',-14,-20],['gall dindi','gallDindi',-36,-38],['ratolí','ratoli',8,-100],['corb','corb',-6,-56],['guineu','guineu',4,-140]];
   for(const [name,key,x,z] of secrets)addGuideActor(name,key,x,z,field7H(x,z)+.04,name==='corb'?'idle':'walk',name==='guineu'?1.1:.9,name, name==='guineu'?8:4);
  }
  if(ch===8){
@@ -2204,8 +2207,9 @@ function frogCtl(o,dt,inp,ground,isW,opt){
  o.still=Math.abs(inp.fwd)<.05&&Math.abs(inp.turn)+Math.abs(inp.mouseTurn)<.05&&!o.air?(o.still||0)+dt:0;
  return{inW:nowW,landed};}
 function throatAnim(f){const c=f.userData.croak;f.userData.throat.scale.setScalar(c&&G.t-c<.45?.85+Math.sin((G.t-c)*14)*.3:.25);}
-function croacRing(pos){const ring=new THREE.Mesh(new THREE.RingGeometry(.8,1.05,24),new THREE.MeshBasicMaterial({color:'#fffbe9',transparent:true,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(pos).add(V(0,.3,0));world.add(ring);(G.rings||(G.rings=[])).push({m:ring,t:0});}
-function ringsUpdate(dt){if(!G.rings)return;G.rings=G.rings.filter(r=>{r.t+=dt;r.m.scale.setScalar(1+r.t*14);r.m.material.opacity=Math.max(0,1-r.t/1.2);if(r.t>1.2){world.remove(r.m);return false;}return true;});}
+// inward=true: anelles que es tanquen (el cor del grup); per defecte s'obren (el rauc de la protagonista)
+function croacRing(pos,inward=false){const ring=new THREE.Mesh(new THREE.RingGeometry(.8,1.05,24),new THREE.MeshBasicMaterial({color:'#fffbe9',transparent:true,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.copy(pos).add(V(0,.3,0));world.add(ring);(G.rings||(G.rings=[])).push({m:ring,t:0,inward});}
+function ringsUpdate(dt){if(!G.rings)return;G.rings=G.rings.filter(r=>{r.t+=dt;if(r.inward){r.m.scale.setScalar(1+Math.max(0,1.2-r.t)*14);r.m.material.opacity=Math.min(1,r.t/.25)*Math.max(0,1-Math.max(0,r.t-1)/.2);}else{r.m.scale.setScalar(1+r.t*14);r.m.material.opacity=Math.max(0,1-r.t/1.2);}if(r.t>1.2){world.remove(r.m);return false;}return true;});}
 function makeBat(){const g=new THREE.Group();const b=mesh(new THREE.OctahedronGeometry(.3,0),M('#3a3330'));b.scale.set(.8,.8,1.3);g.add(b);
  for(const sx of[-1,1]){g.add(mesh(new THREE.ConeGeometry(.08,.25,3),M('#3a3330'),sx*.12,.3,.15));}
  const wings=[];for(const sx of[-1,1]){const w=new THREE.Group();w.add(paperPoly([[[0,0,.2],[sx*1.2,.1,.3],[sx*.8,0,-.2]],[[0,0,.2],[sx*.8,0,-.2],[sx*.35,0,-.35]],[[sx*.8,0,-.2],[sx*1.2,.1,.3],[sx*1.3,0,-.25]]],'#4a403b'));g.add(w);wings.push(w);}
@@ -2374,7 +2378,7 @@ const EP6={
     else toast(S.got.length!==S.n?`Gairebé! Eren ${S.n} raucs. Escolta i torna-hi.`:'Gairebé! Fixa\'t en el ritme i torna-hi.',2.4);
     this.song=null;this.nextSong=G.t+2.2;$('#song').classList.add('hidden');}}},
  updateCounter(){
-  setCounter(`COR: ${this.ok}/4 · GRANOTES: ${this.greeted.size}/${N6.npcs.length}`,NOTE_ICON);
+  setCounter(`COR: ${this.ok}/4\nGRANOTES: ${this.greeted.size}/${N6.npcs.length}`,NOTE_ICON);
  },
  startConcert(){
   this.done=0;this.concertBeat=0;this.carded=false;this.replies.clear();
@@ -2447,9 +2451,13 @@ function campsFollowerCanMove(from,to,obstacles){
 const CAMPS_GATES=[[-9,-19],[8,-39],[-8,-78],[9,-101],[-8,-135],[8,-156]];
 const CAMPS_POOLS=[[0,-4],...CAMPS_GATES.map(([x,z])=>[x,z+6]),[0,-166]];
 
+// trams oberts a la tanca de tiges de l'esquerra, per anar a la masia i a veure les vaques
+const CAMPS_SIDE_GAPS=[-28,-50,-70];
+const CAMPS_FARM={x0:-56.5,x1:-39.5,z0:-52,z1:-28};
 function campsWall(x,z){
- return z<3&&z>-171&&(Math.abs(x)>21.7||
-  CAMPS_GATES.some(([gap,row])=>Math.abs(z-row)<.45&&Math.abs(x-gap)>2.25));
+ if(x>=CAMPS_FARM.x0&&x<=CAMPS_FARM.x1&&z>=CAMPS_FARM.z0&&z<=CAMPS_FARM.z1)return true;
+ return z<3&&z>-171&&(x>21.7||(Math.abs(x+22)<.45&&!CAMPS_SIDE_GAPS.some(g=>Math.abs(z-g)<2.5))||x<-58||
+  (Math.abs(x)<22&&CAMPS_GATES.some(([gap,row])=>Math.abs(z-row)<.45&&Math.abs(x-gap)>2.25)));
 }
 
 function campsPuddle(x,z){
@@ -2461,7 +2469,8 @@ function campsSnakeOutsidePools(point,from){
 
 function buildCampsMaze(){
  const walls=CAMPS_GATES.flatMap(([gap,z])=>[[-22,z,gap-2.25,z],[gap+2.25,z,22,z]]);
- walls.push([-22,3,-22,-171],[22,3,22,-171]);
+ walls.push([22,3,22,-171]);
+ {let z=3;for(const g of [...CAMPS_SIDE_GAPS].sort((a,b)=>b-a)){walls.push([-22,z,-22,g+2.5]);z=g-2.5;}walls.push([-22,z,-22,-171]);}
  const spacing=.3;
  const total=walls.reduce((n,[x,z,u,v])=>n+Math.ceil(Math.hypot(u-x,v-z)/spacing)+1,0);
  const hedge=new THREE.InstancedMesh(new THREE.CylinderGeometry(.026,.075,1,4),M('#8d8f52'),total);
@@ -2514,6 +2523,10 @@ function buildCamps(){
   frog.rotation.y=Math.PI;world.add(frog);return {frog,joinAt:Infinity,following:false,trail:[]};
  });
  C7.snake=makeSnake();C7.snake.scale.setScalar(1.35);C7.snake.visible=false;world.add(C7.snake);
+ // la masia del pagès, el pou i el pagès, a l'esquerra dels camps
+ {const casa=makeImported('masia',26);casa.position.set((CAMPS_FARM.x0+CAMPS_FARM.x1)/2,field7H(-48,-40),(CAMPS_FARM.z0+CAMPS_FARM.z1)/2);casa.rotation.y=Math.PI/2;world.add(casa);
+  const pou=makeImported('pou',5.5);pou.position.set(-34,field7H(-34,-48),-48);world.add(pou);
+  const pages=makeImported('pages',6.5);pages.position.set(-35,field7H(-35,-32),-32);pages.rotation.y=Math.PI/2;world.add(pages);C7.pages=pages;}
  // tanques i el mussol
  F7.paths.forEach(([a,b])=>{for(let x=-50;x<=50;x+=4){const post=mesh(new THREE.BoxGeometry(.2,2.1,.2),M('#7a5a3a'),x,1.05,a-.6);world.add(post);}const rail=mesh(new THREE.BoxGeometry(100,.12,.08),M('#8a6a45'),0,CAMPS_RAIL_Y,a-.6);world.add(rail);});
  C7.owl=makeOwl();C7.owl.position.set(9,1.4,-56.6);C7.owl.rotation.y=Math.PI;C7.owl.scale.setScalar(.01);world.add(C7.owl);C7.owlSpot=V(9,0,-56.6);
@@ -2542,7 +2555,7 @@ const EP7={
   const inPuddle=(x,z)=>Boolean(campsPuddle(x,z));
   const beforeZ=P.z;let hitRail=false;
   const railAt=(z,y)=>F7.paths.some(([edge])=>Math.abs(z-edge+.6)<.38&&y+.95>CAMPS_RAIL_Y-.12&&y<CAMPS_RAIL_Y+.12);
-  frogCtl(this,dt,inp,field7H,inPuddle,{surface:()=>.42,blocked:(x,z)=>{const rail=railAt(z,P.y)&&Math.abs(z-beforeZ)>.001;hitRail||=rail;return campsWall(x,z)||rail;},walk:3.6,swim:2.6,jump:7,jb:4.5,b:[-21.5,21.5,-176,12]});
+  frogCtl(this,dt,inp,field7H,inPuddle,{surface:()=>.42,blocked:(x,z)=>{const rail=railAt(z,P.y)&&Math.abs(z-beforeZ)>.001;hitRail||=rail;return campsWall(x,z)||rail;},walk:3.6,swim:2.6,jump:7,jb:4.5,b:[-57.5,21.5,-176,12]});
   if(this.air&&(hitRail||railAt(P.z,P.y))){
    P.z=beforeZ;
    const rail=F7.paths.find(([edge])=>Math.abs(P.z-edge+.6)<.38);
@@ -2572,7 +2585,7 @@ const EP7={
    if(this.owlT<0&&P.distanceTo(C7.owlSpot)<9){this.owlT=0;}}
   this.pulse=Math.max(0,this.pulse-dt*.5);C7.beam.material.opacity=this.pulse*.35;
   if(this.owlT>=0){this.owlT+=dt;const k=Math.min(1,this.owlT/1.2);C7.owl.scale.set(k*.9,Math.max(.01,k*k)*.9,k*.9);C7.owl.userData.h.rotation.y=Math.sin(G.t*1.5)*.8;if(this.owlT>1.2&&!seenThisChapter.has('mussol'))addSecret('mussol');}
-  const prog=clamp((F7.z0-P.z)/(F7.z0-F7.z1),0,1);setCounter(`GRANOTES TROBADES: ${this.followingCount}/${C7.companions.length}\nRECORREGUT: ${Math.round(prog*100)}% · EXTRA: ${this.extra}`,FIELD_ICON);G.meta=.9+.05*prog;
+  const prog=clamp((F7.z0-P.z)/(F7.z0-F7.z1),0,1);setCounter(`GERMANES TROBADES: ${this.followingCount}/${C7.companions.length}\nRECORREGUT: ${Math.round(prog*100)}% · EXTRA: ${this.extra}`,FIELD_ICON);G.meta=.9+.05*prog;
   if(P.z<-171){this.startChorus();return;}
   follow(dt,P,this.yaw,6,2.8,3);{const c=camPos;if(c.y<1.6){c.y=1.6;camera.position.copy(c);camera.lookAt(camLook);}}
  },
@@ -2699,7 +2712,7 @@ const EP7={
    S.frogs.forEach(f=>{f.userData.croak=G.t;});
    if(all)this.p.userData.croak=G.t;
    croacSnd(.87,.20);croacSnd(1.04,.15);croacSnd(1.22,.10);
-   croacRing(goal);
+   croacRing(goal,true);
   };
   if(S.phase==='escolta'||wide){
    while(S.next<CAMPS_RHYTHM.length&&S.t>=CAMPS_RHYTHM[S.next]){
@@ -2962,7 +2975,7 @@ const EP5={
   showCard({kicker:'CAPÍTOL 5',title:'El torrent',text:"Ja ets una granota jove. Segueix la guia pel torrent Caganell, caça deu mosques amb la llengua i saluda les granotes que trobis. A la gran bassa, baixa amb Z o amb doble clic i busca la posta d’ous sota una fulla. Prem Q o fes doble clic per pujar. Fora de l'aigua, la pell s'asseca: no t'hi estiguis gaire. L’ocell fa dues passades d’avís. A la tercera, amaga’t a l’aigua. Prem la rodeta del ratolí per mirar el cel."});},
  tryMove(dx,dz){const lim=this.pos.y+.38,p=this.pos;if(groundAt(p.x+dx,p.z+dz)<=lim){p.x+=dx;p.z+=dz;}else if(groundAt(p.x+dx,p.z)<=lim)p.x+=dx;else if(groundAt(p.x,p.z+dz)<=lim)p.z+=dz;p.x=clamp(p.x,-60,60);p.z=clamp(p.z,-272,16);},
  updateCounter(){
-  setCounter(`MOSQUES: ${this.count}/10\nGRANOTES SALUDADES: ${this.greeted.size}/${T.npcs.length}`,FLY_ICON);
+  setCounter(`MOSQUES: ${this.count}/10\nGRANOTES GERMANES: ${this.greeted.size}/${T.npcs.length}`,FLY_ICON);
  },
  greetNearby(){
   T.npcs.forEach(({f},id)=>{
